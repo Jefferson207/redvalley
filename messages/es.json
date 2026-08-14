@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Explora Red Valley",
-    "tagline": "Cuatrimotos hacia la Montana de 7 Colores"
+    "tagline": "Cuatrimotos hacia la Montaña de 7 Colores"
   },
   "nav": {
     "home": "Inicio",
@@ -25,7 +25,7 @@
     "fullName": "Nombre completo",
     "country": "Pais o nacionalidad",
     "phone": "Celular",
-    "email": "Correo electronico",
+    "email": "Correo electrónico",
     "hotel": "Hotel o alojamiento",
     "pickup": "Recojo desde hotel",
     "yes": "Si",
@@ -33,7 +33,7 @@
     "comments": "Solicitudes adicionales",
     "summary": "Ver resumen",
     "total": "Total referencial",
-    "totalNote": "La empresa confirmara disponibilidad y precio final por WhatsApp.",
+    "totalNote": "La empresa confirmará disponibilidad y precio final por WhatsApp.",
     "confirm": "Confirmar y abrir WhatsApp",
     "loading": "Preparando WhatsApp..."
   },
@@ -44,13 +44,13 @@
   "footer": {
     "company": {
       "kicker": "Aventura premium en Cusco",
-      "description": "Experiencias de aventura en cuatrimotos, naturaleza y paisajes inolvidables del Cusco, con atencion cercana y recorridos organizados.",
+      "description": "Experiencias de aventura en cuatrimotos, naturaleza y paisajes inolvidables del Cusco, con atención cercana y recorridos organizados.",
       "legalName": "Razon social",
       "ruc": "RUC",
       "serviceType": "Tipo de servicio"
     },
     "quickLinks": {
-      "title": "Enlaces rapidos",
+      "title": "Enlaces rápidos",
       "items": [
         { "label": "Inicio", "href": "/#inicio" },
         { "label": "Experiencias", "href": "/#experiencias" },
@@ -64,32 +64,32 @@
     },
     "legal": {
       "title": "Legal y seguridad",
-      "notice": "Publicamos informacion relacionada con la proteccion de datos personales, condiciones comerciales, prevencion ESNNA y seguridad del viajero.",
+      "notice": "Publicamos información relacionada con la protección de datos personales, condiciones comerciales, prevención ESNNA y seguridad del viajero.",
       "items": [
-        { "label": "Politica de Privacidad", "href": "/legal/politica-privacidad" },
-        { "label": "Politica de Proteccion de Datos Personales", "href": "/legal/proteccion-datos-personales" },
-        { "label": "Terminos y Condiciones", "href": "/legal/terminos-condiciones" },
-        { "label": "Politica de Cookies", "href": "/legal/politica-cookies" },
+        { "label": "Política de Privacidad", "href": "/legal/politica-privacidad" },
+        { "label": "Política de Protección de Datos Personales", "href": "/legal/proteccion-datos-personales" },
+        { "label": "Términos y Condiciones", "href": "/legal/terminos-condiciones" },
+        { "label": "Política de Cookies", "href": "/legal/politica-cookies" },
         { "label": "Medios de Pago", "href": "/legal/medios-pago" },
-        { "label": "Politica de cancelacion", "href": "/legal/politica-cancelacion" },
+        { "label": "Política de cancelación", "href": "/legal/politica-cancelacion" },
         { "label": "Libro de Reclamaciones", "href": "/legal/libro-reclamaciones" },
-        { "label": "Informacion ESNNA/MINCETUR", "href": "/legal/esnna-mincetur" }
+        { "label": "Información ESNNA/MINCETUR", "href": "/legal/esnna-mincetur" }
       ]
     },
     "contact": {
       "title": "Contacto",
-      "address": "Direccion",
-      "phone": "Telefono",
+      "address": "Dirección",
+      "phone": "Teléfono",
       "email": "Correo de reservas",
-      "schedule": "Horario de atencion",
-      "location": "Ubicacion",
+      "schedule": "Horario de atención",
+      "location": "Ubicación",
       "maps": "Abrir Google Maps",
       "whatsappButton": "Consultar por WhatsApp"
     },
     "bottom": {
       "rights": "Todos los derechos reservados.",
       "privacy": "Privacidad",
-      "terms": "Terminos",
+      "terms": "Términos",
       "developedBy": "Desarrollado por TuPaginaWeb.pe"
     }
   }

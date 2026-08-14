@@ -38,36 +38,36 @@ type HomeCopy = {
 
 export const homeCopy: Record<Locale, HomeCopy> = {
   es: {
-    heroKicker: "Expedicion digital / Cusco",
-    heroTitle: "No vengas solo a conocer la montana. Ven a conquistar el camino.",
-    heroText: "Vive una aventura en cuatrimoto hacia uno de los paisajes mas impresionantes del Cusco.",
+    heroKicker: "Expedición digital / Cusco",
+    heroTitle: "No vengas solo a conocer la montaña. Ven a conquistar el camino.",
+    heroText: "Vive una aventura en cuatrimoto hacia uno de los paisajes más impresionantes del Cusco.",
     reserveAdventure: "Reservar mi aventura",
     discover: "Descubrir la experiencia",
-    conceptKicker: "Preparacion",
+    conceptKicker: "Preparación",
     conceptTitle: "La ruta empieza antes de acelerar.",
     conceptText: "El sitio avanza como un viaje: amanecer, neblina, motor, ascenso, color y reserva.",
     stages: [
       ["Amanecer", "El viaje empieza oscuro, con niebla y una luz naranja que abre el camino."],
-      ["Preparacion", "El visitante entiende la aventura sin perder la emocion del paisaje."],
+      ["Preparación", "El visitante entiende la aventura sin perder la emoción del paisaje."],
       ["Ascenso", "Tierra, azul andino y franjas de color inspiradas en la marca."],
-      ["Llegada", "Rojo, sol y montana aparecen como escena final de conquista."]
+      ["Llegada", "Rojo, sol y montaña aparecen como escena final de conquista."]
     ],
     experiencesKicker: "Inicio del recorrido",
-    experiencesTitle: "Paradas de la expedicion.",
-    experiencesText: "Cada experiencia aparece como una decision en el camino: velocidad, altura, fotografia o ruta privada.",
-    filters: "Filtros rapidos",
+    experiencesTitle: "Paradas de la expedición.",
+    experiencesText: "Cada experiencia aparece como una decisión en el camino: velocidad, altura, fotografía o ruta privada.",
+    filters: "Filtros rápidos",
     max: "Hasta",
     from: "Desde",
     view: "Ver",
     reserve: "Reservar",
     routeKicker: "Ascenso en cuatrimoto",
     routeTitle: "La aventura avanza paso a paso.",
-    routeText: "Del recojo al retorno, la pagina cuenta el viaje como una progresion visual.",
+    routeText: "Del recojo al retorno, la página cuenta el viaje como una progresión visual.",
     routeStages: ["Elige tu experiencia", "Coordina tu reserva", "Preparate para la ruta", "Vive la aventura"],
     routeStageTexts: [
       "Revisa las rutas disponibles y elige la experiencia que mejor va con tu viaje.",
-      "Envianos tus datos, fecha y cantidad de viajeros para confirmar disponibilidad.",
-      "Recibe indicaciones, equipo basico y una breve orientacion antes de manejar.",
+      "Envíanos tus datos, fecha y cantidad de viajeros para confirmar disponibilidad.",
+      "Recibe indicaciones, equipo básico y una breve orientación antes de manejar.",
       "Disfruta el camino, los miradores y el paisaje altoandino con asistencia del equipo."
     ],
     galleryKicker: "Valle Rojo",
@@ -75,20 +75,20 @@ export const homeCopy: Record<Locale, HomeCopy> = {
     trustKicker: "Montaña de 7 Colores",
     trustTitle: "Aventura con criterio local.",
     testimonials: [
-      ["Parecia una pelicula", "La ruta en cuatrimoto hizo que el destino se sintiera mucho mas emocionante."],
-      ["Muy buena organizacion", "El guia explico todo antes de salir y siempre estuvo atento al grupo."],
-      ["Fotos increibles", "Los miradores y los colores del paisaje fueron lo mejor del viaje."]
+      ["Parecía una película", "La ruta en cuatrimoto hizo que el destino se sintiera mucho más emocionante."],
+      ["Muy buena organización", "El guía explicó todo antes de salir y siempre estuvo atento al grupo."],
+      ["Fotos increíbles", "Los miradores y los colores del paisaje fueron lo mejor del viaje."]
     ],
     faqKicker: "Preguntas frecuentes",
     faqTitle: "Antes de acelerar.",
     faqs: [
-      ["Necesito experiencia manejando?", "No necesariamente. Antes de iniciar se realiza una practica guiada."],
-      ["El precio es definitivo?", "El total mostrado es referencial y se confirma por WhatsApp."],
-      ["Pueden recogerme en mi hotel?", "El formulario permite indicar recojo; el equipo confirma si aplica."],
-      ["Que pasa si hay mal clima?", "La ruta puede ajustarse por seguridad antes de cerrar la reserva."]
+      ["¿Necesito experiencia manejando?", "No necesariamente. Antes de iniciar se realiza una práctica guiada."],
+      ["¿El precio es definitivo?", "El total mostrado es referencial y se confirma por WhatsApp."],
+      ["¿Pueden recogerme en mi hotel?", "El formulario permite indicar recojo; el equipo confirma si aplica."],
+      ["¿Qué pasa si hay mal clima?", "La ruta puede ajustarse por seguridad antes de cerrar la reserva."]
     ],
     finalKicker: "Reserva final",
-    finalTitle: "La montana te espera. El siguiente aventurero puedes ser tu.",
+    finalTitle: "La montaña te espera. El siguiente aventurero puedes ser tú.",
     reserveWhatsApp: "Reservar por WhatsApp"
   },
   en: {
@@ -218,18 +218,18 @@ type AboutCopy = {
 export const aboutCopy: Record<Locale, AboutCopy> = {
   es: {
     title: "Explora Red Valley",
-    subtitle: "Aventura organizada en Cusco con cuatrimotos, paisajes altoandinos y atencion cercana.",
+    subtitle: "Aventura organizada en Cusco con cuatrimotos, paisajes altoandinos y atención cercana.",
     kicker: "Sobre nosotros",
-    heroTitle: "Creamos rutas de aventura con seguridad, emocion y criterio local.",
-    heroText: "Acompanamos a viajeros que buscan vivir la Montana de 7 Colores y el Valle Rojo de una forma mas intensa, ordenada y memorable. Nuestro enfoque combina informacion clara, coordinacion responsable y experiencias pensadas para disfrutar el camino.",
-    missionTitle: "Mision",
+    heroTitle: "Creamos rutas de aventura con seguridad, emoción y criterio local.",
+    heroText: "Acompañamos a viajeros que buscan vivir la Montaña de 7 Colores y el Valle Rojo de una forma más intensa, ordenada y memorable. Nuestro enfoque combina información clara, coordinación responsable y experiencias pensadas para disfrutar el camino.",
+    missionTitle: "Misión",
     missionText: "Brindar experiencias de aventura claras, seguras y bien organizadas, ayudando a cada viajero a descubrir paisajes del Cusco con confianza.",
-    visionTitle: "Vision",
-    visionText: "Ser una marca referente en rutas de cuatrimotos y aventura en Cusco por su calidad, cercania y forma responsable de operar.",
+    visionTitle: "Visión",
+    visionText: "Ser una marca referente en rutas de cuatrimotos y aventura en Cusco por su calidad, cercanía y forma responsable de operar.",
     valuesTitle: "Lo que cuidamos en cada salida",
     values: [
-      ["Seguridad", "Briefing, equipo y acompanamiento durante el recorrido."],
-      ["Claridad", "Informacion simple antes de reservar y antes de salir a ruta."],
+      ["Seguridad", "Briefing, equipo y acompañamiento durante el recorrido."],
+      ["Claridad", "Información simple antes de reservar y antes de salir a ruta."],
       ["Experiencia local", "Ritmo, clima y paradas definidos con conocimiento del territorio."]
     ]
   },
@@ -282,8 +282,8 @@ export const faqCopy: Record<Locale, FaqCopy> = {
     title: "Preguntas frecuentes",
     subtitle: "Respuestas claras antes de reservar tu aventura en cuatrimoto.",
     kicker: "Antes de acelerar",
-    contactTitle: "Aun tienes dudas?",
-    contactText: "Escribenos por WhatsApp y confirmamos disponibilidad, recojo, horarios y precio final antes de cerrar la reserva."
+    contactTitle: "¿Aún tienes dudas?",
+    contactText: "Escríbenos por WhatsApp y confirmamos disponibilidad, recojo, horarios y precio final antes de cerrar la reserva."
   },
   en: {
     title: "Frequently asked questions",

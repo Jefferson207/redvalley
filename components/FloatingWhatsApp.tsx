@@ -18,7 +18,7 @@ export function FloatingWhatsApp() {
     >
       <span className="floating-whatsapp-card">
         <span className="floating-whatsapp-avatar">
-          <Image src="/explora-red-valley-logo.jpeg" alt="" fill sizes="52px" className="object-contain" />
+          <Image src="/logo.png" alt="" fill sizes="52px" className="object-contain" />
         </span>
         <span>
           <span className="block text-sm font-black text-ember">{company.name}</span>

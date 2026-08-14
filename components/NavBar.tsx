@@ -17,7 +17,6 @@ export function NavBar() {
     [t("home"), "/#inicio"],
     [t("experiences"), "/#experiencias"],
     [t("about"), "/nosotros"],
-    [t("gallery"), "/#galeria"],
     [t("faq"), "/faq"],
     [t("contact"), "/#contacto"]
   ];
@@ -38,8 +37,8 @@ export function NavBar() {
         aria-label="Navegacion principal"
       >
         <Link href="/#inicio" className="flex min-w-0 items-center gap-3">
-          <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl border border-solar/25 bg-white p-1 shadow-glow">
-            <Image src="/explora-red-valley-logo.jpeg" alt="Explora Red Valley" fill sizes="56px" className="object-contain" priority />
+          <span className="relative h-24 w-24 shrink-0">
+            <Image src="/logo.png" alt="Explora Red Valley" fill sizes="96px" className="object-contain" priority />
           </span>
           <span className="hidden min-w-0 sm:block">
             <span className="block text-sm font-black uppercase tracking-[.14em] text-white">

@@ -1,14 +1,11 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, CalendarDays, Check, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, Mail, X } from "lucide-react";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
 import { company } from "@/data/company";
 import type { TourPackage } from "@/data/packages";
-import { buildWhatsAppMessage, calculateTotal, getMinDate, reservationSchema, type ReservationValues } from "@/lib/reservation";
+import { getMinDate } from "@/lib/reservation";
 
 type Props = {
   pkg: TourPackage | null;
@@ -16,212 +13,105 @@ type Props = {
   onClose: () => void;
 };
 
-const inputClass = "w-full rounded-2xl border border-white/12 bg-white/[.07] px-4 py-3 text-white outline-none transition placeholder:text-white/38 focus:border-solar";
+type ReservationForm = {
+  date: string;
+  adults: number;
+  children: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  country: string;
+  pickup: string;
+  description: string;
+};
+
+const inputClass = "w-full rounded-2xl border border-white/15 bg-white/[.07] px-4 py-3 text-white outline-none transition focus:border-solar";
 
 export function ReservationPanel({ pkg, open, onClose }: Props) {
-  const t = useTranslations("reservation");
-  const locale = useLocale() as "es" | "en" | "pt";
+  const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
-  const [submitting, setSubmitting] = useState(false);
-  const storageKey = pkg ? `reservation-${pkg.slug}` : "reservation-draft";
-
-  const {
-    register,
-    handleSubmit,
-    watch,
-    reset,
-    trigger,
-    formState: { errors }
-  } = useForm<ReservationValues>({
-    resolver: zodResolver(reservationSchema),
-    defaultValues: {
-      packageSlug: pkg?.slug ?? "",
-      date: "",
-      schedule: pkg?.schedules[0] ?? "",
-      adults: 2,
-      children: 0,
-      atvs: 1,
-      mode: "Compartida",
-      fullName: "",
-      country: "",
-      phone: "",
-      email: "",
-      hotel: "",
-      pickup: "Si",
-      comments: ""
-    }
-  });
-
-  const values = watch();
-  const total = useMemo(() => (pkg ? calculateTotal(pkg, values) : 0), [pkg, values]);
+  const [form, setForm] = useState<ReservationForm>({ date: "", adults: 2, children: 0, firstName: "", lastName: "", email: "", phone: "", country: "", pickup: "", description: "" });
 
   useEffect(() => {
-    if (!pkg || !open) return;
-    const saved = localStorage.getItem(storageKey);
-    reset(saved ? JSON.parse(saved) : { ...values, packageSlug: pkg.slug, schedule: pkg.schedules[0] ?? "" });
+    if (!open) return;
+    setForm({ date: "", adults: 2, children: 0, firstName: "", lastName: "", email: "", phone: "", country: "", pickup: "", description: "" });
     setStep(1);
-  }, [pkg, open]);
+    setSubmitted(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, onClose]);
 
-  useEffect(() => {
-    if (!open || !pkg) return;
-    const subscription = watch((value) => localStorage.setItem(storageKey, JSON.stringify(value)));
-    return () => subscription.unsubscribe();
-  }, [open, pkg, watch, storageKey]);
+  if (!open || !pkg) return null;
 
-  if (!pkg || !open) return null;
-
-  const goSummary = async () => {
-    const ok = await trigger();
-    if (ok) setStep(2);
+  const continueToContact = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const formElement = event.currentTarget.form;
+    if (formElement?.reportValidity()) setStep(2);
   };
 
-  const submit = (formValues: ReservationValues) => {
-    setSubmitting(true);
-    const message = buildWhatsAppMessage(pkg, formValues, calculateTotal(pkg, formValues), locale);
-    const url = `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`;
-    setTimeout(() => {
-      window.open(url, "_blank", "noopener,noreferrer");
-      setSubmitting(false);
-    }, 450);
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const subject = `Nueva reserva: ${pkg.name} - ${form.date}`;
+    const body = [
+      "Nueva solicitud de reserva",
+      "",
+      `Paquete: ${pkg.name}`,
+      `Fecha deseada: ${form.date}`,
+      `Adultos: ${form.adults}`,
+      `Niños: ${form.children}`,
+      "",
+      "Datos del cliente",
+      `Nombres: ${form.firstName}`,
+      `Apellidos: ${form.lastName}`,
+      `Correo: ${form.email}`,
+      `Celular: ${form.phone}`,
+      `País: ${form.country}`,
+      `Punto de recojo: ${form.pickup}`,
+      `Descripción: ${form.description || "Sin descripción adicional"}`
+    ].join("\n");
+    window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSubmitted(true);
   };
 
   return (
-    <div className="fixed inset-0 z-[70] bg-black/72 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className="ml-auto flex h-full w-full max-w-3xl flex-col overflow-y-auto bg-[#100d0a] shadow-2xl">
-        <div className="relative min-h-56 overflow-hidden">
+    <div className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="reservation-title" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className="ml-auto flex h-full w-full max-w-xl flex-col overflow-y-auto bg-[#100d0a] shadow-2xl">
+        <div className="relative min-h-48 overflow-hidden">
           <Image src={pkg.heroImage} alt={pkg.name} fill sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#100d0a] via-[#100d0a]/25 to-transparent" />
-          <button className="absolute right-4 top-4 rounded-full bg-black/50 p-3 text-white backdrop-blur" type="button" onClick={onClose} aria-label="Cerrar reserva">
-            <X size={20} />
-          </button>
-          <div className="absolute bottom-5 left-5 right-5">
-            <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-solar px-3 py-1 text-xs font-black uppercase text-black">
-              <CalendarDays size={14} />
-              {t("title")}
-            </p>
-            <h2 className="cinema-title text-3xl md:text-5xl">{pkg.name}</h2>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#100d0a] via-black/30 to-transparent" />
+          <button className="absolute right-4 top-4 z-10 rounded-full bg-black/55 p-3 text-white" type="button" onClick={onClose} aria-label="Cerrar reserva"><X size={20} /></button>
+          <div className="absolute bottom-5 left-5 right-5 z-10">
+            <p className="inline-flex items-center gap-2 rounded-full bg-solar px-3 py-1 text-xs font-black uppercase text-black"><CalendarDays size={14} /> Reserva</p>
+            <h2 id="reservation-title" className="cinema-title mt-3 text-3xl text-white">{pkg.name}</h2>
           </div>
         </div>
 
-        <div className="flex gap-2 px-5 pt-5">
-          {[1, 2].map((item) => (
-            <div key={item} className={`h-1.5 flex-1 rounded-full ${step >= item ? "bg-ember" : "bg-white/12"}`} />
-          ))}
-        </div>
-
-        <form onSubmit={handleSubmit(submit)} className="space-y-6 p-5 md:p-8">
-          <input type="hidden" {...register("packageSlug")} value={pkg.slug} />
-
-          {step === 1 ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label={t("date")} error={errors.date?.message}>
-                <input className={inputClass} type="date" min={getMinDate()} {...register("date")} />
-              </Field>
-              <Field label={t("schedule")} error={errors.schedule?.message}>
-                <select className={inputClass} {...register("schedule")}>
-                  {pkg.schedules.map((schedule) => (
-                    <option className="bg-[#100d0a]" key={schedule} value={schedule}>
-                      {schedule}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label={t("adults")} error={errors.adults?.message}>
-                <input className={inputClass} type="number" min={1} {...register("adults")} />
-              </Field>
-              <Field label={t("children")} error={errors.children?.message}>
-                <input className={inputClass} type="number" min={0} {...register("children")} />
-              </Field>
-              <Field label={t("atvs")} error={errors.atvs?.message}>
-                <input className={inputClass} type="number" min={1} {...register("atvs")} />
-              </Field>
-              <Field label={t("mode")} error={errors.mode?.message}>
-                <select className={inputClass} {...register("mode")}>
-                  <option className="bg-[#100d0a]" value="Compartida">{t("shared")}</option>
-                  <option className="bg-[#100d0a]" value="Individual">{t("individual")}</option>
-                </select>
-              </Field>
-              <Field label={t("fullName")} error={errors.fullName?.message}>
-                <input className={inputClass} placeholder="Tu nombre" {...register("fullName")} />
-              </Field>
-              <Field label={t("country")} error={errors.country?.message}>
-                <input className={inputClass} placeholder="Peru, Mexico, Chile..." {...register("country")} />
-              </Field>
-              <Field label={t("phone")} error={errors.phone?.message}>
-                <input className={inputClass} placeholder="+51 999 999 999" {...register("phone")} />
-              </Field>
-              <Field label={t("email")} error={errors.email?.message}>
-                <input className={inputClass} type="email" placeholder="nombre@correo.com" {...register("email")} />
-              </Field>
-              <Field label={t("hotel")} error={errors.hotel?.message}>
-                <input className={inputClass} placeholder="Hotel o punto de referencia" {...register("hotel")} />
-              </Field>
-              <Field label={t("pickup")} error={errors.pickup?.message}>
-                <select className={inputClass} {...register("pickup")}>
-                  <option className="bg-[#100d0a]" value="Si">{t("yes")}</option>
-                  <option className="bg-[#100d0a]" value="No">{t("no")}</option>
-                </select>
-              </Field>
-              <Field label={t("comments")} className="md:col-span-2" error={errors.comments?.message}>
-                <textarea className={`${inputClass} min-h-28 resize-none`} placeholder="Cuéntanos si tienes horarios, dudas o pedidos especiales" {...register("comments")} />
-              </Field>
-            </div>
-          ) : (
-            <div className="grid gap-4">
-              <div className="rounded-3xl border border-solar/30 bg-solar/10 p-5">
-                <p className="text-sm uppercase tracking-[.18em] text-solar">{t("total")}</p>
-                <p className="mt-2 text-4xl font-black">{pkg.currency} {total.toFixed(2)}</p>
-                <p className="mt-2 text-sm text-white/62">{t("totalNote")}</p>
-              </div>
-              <Summary label="Paquete" value={pkg.name} />
-              <Summary label="Fecha y horario" value={`${values.date || "-"} / ${values.schedule || "-"}`} />
-              <Summary label="Pasajeros" value={`${values.adults} adultos, ${values.children} ninos`} />
-              <Summary label="Cuatrimotos y modalidad" value={`${values.atvs} / ${values.mode}`} />
-              <Summary label="Cliente" value={`${values.fullName || "-"} - ${values.country || "-"}`} />
-              <Summary label="Contacto" value={`${values.phone || "-"} / ${values.email || "-"}`} />
-              <Summary label="Recojo" value={`${values.pickup} - ${values.hotel || "-"}`} />
-              {values.comments ? <Summary label="Observaciones" value={values.comments} /> : null}
-            </div>
-          )}
-
-          <div className="sticky bottom-0 -mx-5 flex gap-3 border-t border-white/10 bg-[#100d0a]/92 p-5 backdrop-blur md:-mx-8 md:px-8">
-            {step === 2 ? (
-              <button className="rounded-2xl border border-white/15 px-5 py-3 text-white" type="button" onClick={() => setStep(1)}>
-                <ArrowLeft size={18} />
-              </button>
-            ) : null}
-            {step === 1 ? (
-              <button className="magnetic flex-1 rounded-2xl bg-solar px-5 py-4 font-black text-black" type="button" onClick={goSummary}>
-                {t("summary")}
-              </button>
-            ) : (
-              <button className="magnetic pulse-reserve flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-4 font-black text-black" type="submit" disabled={submitting}>
-                {submitting ? <Check size={20} /> : <MessageCircle size={20} />}
-                {submitting ? t("loading") : t("confirm")}
-              </button>
-            )}
+        {submitted ? (
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-500/15 text-emerald-400"><CheckCircle2 size={34} /></span>
+            <h3 className="mt-6 text-3xl font-black text-white">Solicitud preparada</h3>
+            <p className="mt-4 max-w-md leading-7 text-white/75">Envía el correo que se abrió para completar tu solicitud. Un asesor se comunicará con usted a la brevedad.</p>
+            <button className="mt-8 rounded-2xl bg-solar px-6 py-3 font-black text-black" type="button" onClick={onClose}>Cerrar</button>
           </div>
-        </form>
+        ) : (
+          <form onSubmit={submit} className="flex flex-1 flex-col p-5 md:p-8">
+            <div className="flex gap-2"><span className={`h-1.5 flex-1 rounded-full ${step >= 1 ? "bg-ember" : "bg-white/15"}`} /><span className={`h-1.5 flex-1 rounded-full ${step >= 2 ? "bg-ember" : "bg-white/15"}`} /></div>
+            {step === 1 ? <div className="mt-7 flex-1"><p className="text-sm font-black uppercase tracking-[.16em] text-solar">Paso 1 de 2</p><h3 className="mt-2 text-2xl font-black text-white">Datos de la reserva</h3><div className="mt-7 space-y-5"><Field label="Fecha deseada"><input className={inputClass} type="date" min={getMinDate()} required value={form.date} onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} /></Field><Field label="Cantidad de adultos"><input className={inputClass} type="number" min={1} required value={form.adults} onChange={(event) => setForm((current) => ({ ...current, adults: Number(event.target.value) }))} /></Field><Field label="Cantidad de niños"><input className={inputClass} type="number" min={0} required value={form.children} onChange={(event) => setForm((current) => ({ ...current, children: Number(event.target.value) }))} /></Field></div></div> : <div className="mt-7 flex-1"><p className="text-sm font-black uppercase tracking-[.16em] text-solar">Paso 2 de 2</p><h3 className="mt-2 text-2xl font-black text-white">Datos de contacto</h3><div className="mt-7 space-y-5"><Field label="Nombres"><input className={inputClass} required value={form.firstName} onChange={(event) => setForm((current) => ({ ...current, firstName: event.target.value }))} /></Field><Field label="Apellidos"><input className={inputClass} required value={form.lastName} onChange={(event) => setForm((current) => ({ ...current, lastName: event.target.value }))} /></Field><Field label="Correo electrónico"><input className={inputClass} type="email" required placeholder="nombre@correo.com" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} /></Field><Field label="Celular"><input className={inputClass} type="tel" minLength={7} required placeholder="+51 906 415 908" value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} /></Field><Field label="País"><input className={inputClass} required placeholder="Perú" value={form.country} onChange={(event) => setForm((current) => ({ ...current, country: event.target.value }))} /></Field><Field label="¿Dónde será el recojo?"><input className={inputClass} required placeholder="Hotel, dirección o punto de encuentro" value={form.pickup} onChange={(event) => setForm((current) => ({ ...current, pickup: event.target.value }))} /></Field><Field label="Descripción de la reserva (opcional)"><textarea className={`${inputClass} min-h-28 resize-none`} placeholder="Indica cualquier detalle adicional para tu reserva" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} /></Field></div></div>}
+            <div className="mt-8 flex gap-3">{step === 2 && <button className="rounded-2xl border border-white/20 px-5 text-white" type="button" onClick={() => setStep(1)} aria-label="Volver"><ArrowLeft size={19} /></button>}{step === 1 ? <button className="flex-1 rounded-2xl bg-solar px-5 py-4 font-black text-black" type="button" onClick={continueToContact}>Continuar</button> : <button className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-ember px-5 py-4 font-black text-white" type="submit"><Mail size={19} /> Enviar solicitud</button>}</div>
+          </form>
+        )}
       </div>
     </div>
   );
 }
 
-function Field({ label, error, children, className = "" }: { label: string; error?: string; children: React.ReactNode; className?: string }) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="mb-2 block text-sm font-bold text-white/78">{label}</span>
-      {children}
-      {error ? <span className="mt-2 block text-sm text-orange-300">{error}</span> : null}
-    </label>
-  );
-}
-
-function Summary({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4">
-      <p className="text-xs uppercase tracking-[.18em] text-white/42">{label}</p>
-      <p className="mt-1 font-semibold text-white">{value}</p>
-    </div>
-  );
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return <label className="block"><span className="mb-2 block text-sm font-bold text-white/80">{label}</span>{children}</label>;
 }

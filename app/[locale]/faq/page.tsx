@@ -23,7 +23,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: Lo
   return (
     <>
       <NavBar />
-      <main className="bg-slate-50 pt-32 text-slate-950">
+      <main className="bg-slate-50 pt-40 text-slate-950">
         <section className="mx-auto max-w-5xl px-5 pb-20">
           <div>
             <p className="text-sm font-black uppercase tracking-[.22em] text-ember">{copy.kicker}</p>

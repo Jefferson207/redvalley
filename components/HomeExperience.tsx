@@ -129,9 +129,9 @@ export function HomeExperience({ locale }: { locale: Locale }) {
         </section>
 
         <div className="shared-route-backdrop relative overflow-hidden">
-          <Image src="/pexels-gala-briela-842980063-35925134.jpg" alt="Ruta de cuatrimoto en montana" fill sizes="100vw" className="shared-route-image object-cover" />
-          <div className="absolute inset-0 z-[1] bg-black/58" />
-          <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/38 via-transparent to-black/30" />
+          <Image src="/pexels-gala-briela-842980063-35925134.jpg" alt="Ruta de cuatrimoto en montaña" fill sizes="100vw" className="shared-route-image object-cover" />
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-black/58" />
+          <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-black/38 via-transparent to-black/30" />
           <div className="route-floating-field" aria-hidden="true">
             <span className="route-glow-dot dot-a" />
             <span className="route-glow-dot dot-b" />
@@ -166,11 +166,11 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                 <div className="absolute left-0 right-0 top-1/2 hidden h-px bg-gradient-to-r from-transparent via-solar/40 to-transparent lg:block" />
                 {filtered.map((pkg, index) => (
                   <Reveal key={pkg.slug} delay={index * .06}>
-                    <article className={`group relative min-h-[520px] overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-2xl transition duration-500 hover:-translate-y-2 hover:rotate-[.35deg] hover:border-solar/35 ${index === 1 ? "lg:mt-16" : ""}`}>
+                    <article className={`group relative z-20 min-h-[520px] overflow-hidden rounded-[2rem] border border-white/10 bg-black shadow-2xl transition duration-500 hover:-translate-y-2 hover:rotate-[.35deg] hover:border-solar/35 ${index === 1 ? "lg:mt-16" : ""}`}>
                       <Image src={pkg.heroImage} alt={pkg.name} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-110 group-hover:brightness-110" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent transition group-hover:via-black/10" />
-                      <div className="absolute left-5 top-5 rounded-full bg-black/45 px-4 py-2 text-sm font-black text-solar backdrop-blur">{pkg.category}</div>
-                      <div className="absolute bottom-0 left-0 right-0 p-6">
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent transition group-hover:via-black/10" />
+                      <div className="pointer-events-none absolute left-5 top-5 z-10 rounded-full bg-black/45 px-4 py-2 text-sm font-black text-solar backdrop-blur">{pkg.category}</div>
+                      <div className="absolute bottom-0 left-0 right-0 z-10 p-6">
                         <h3 className="cinema-title text-xl">{pkg.name}</h3>
                         <p className="mt-3 text-white/72">{pkg.shortDescription}</p>
                         <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
@@ -183,9 +183,9 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                             <p className="text-xs uppercase tracking-[.18em] text-white/48">{copy.from}</p>
                             <p className="text-2xl font-black text-solar">{pkg.currency} {pkg.promoPrice ?? pkg.price}</p>
                           </div>
-                          <div className="flex translate-y-2 gap-2 opacity-90 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <div className="relative z-20 flex translate-y-2 gap-2 opacity-90 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                             <Link href={`/paquetes/${pkg.slug}`} className="rounded-full border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold">{copy.view}</Link>
-                            <button className="magnetic rounded-full bg-ember px-4 py-3 text-sm font-black" type="button" onClick={() => setSelected(pkg)}>
+                            <button className="magnetic relative z-30 cursor-pointer rounded-full bg-ember px-4 py-3 text-sm font-black" type="button" onPointerDown={(event) => { event.preventDefault(); event.stopPropagation(); setSelected(pkg); }}>
                               {copy.reserve}
                             </button>
                           </div>
@@ -255,7 +255,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
             <Reveal className="section-copy-boost max-w-3xl">
               <p className="text-sm font-black uppercase tracking-[.22em] text-solar">{copy.finalKicker}</p>
               <h2 className="cinema-title mt-4 text-3xl text-white md:text-6xl">{copy.finalTitle}</h2>
-              <button className="magnetic pulse-reserve mt-9 inline-flex items-center gap-3 rounded-full bg-emerald-500 px-8 py-5 font-black text-black" type="button" onClick={() => setSelected(tourPackages[0])}>
+              <button className="magnetic pulse-reserve mt-9 inline-flex cursor-pointer items-center gap-3 rounded-full bg-emerald-500 px-8 py-5 font-black text-black" type="button" onPointerDown={(event) => { event.preventDefault(); setSelected(tourPackages[0]); }}>
                 {copy.reserveWhatsApp} <ArrowRight size={22} />
               </button>
             </Reveal>

@@ -15,7 +15,7 @@
 }
 
 html {
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
   background: var(--bg);
 }
 
@@ -305,7 +305,7 @@ body {
 }
 
 .shared-route-backdrop::after {
-  bottom: -1px;
+  bottom: -16px;
   height: 10rem;
   background: linear-gradient(180deg, transparent 0%, rgba(248,250,252,.54) 58%, #f8fafc 100%);
 }

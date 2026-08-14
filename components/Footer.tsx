@@ -37,8 +37,8 @@ export function Footer() {
         <div className="grid gap-5 lg:grid-cols-[1.15fr_.9fr_1.1fr_1fr] lg:gap-10">
           <section className="footer-panel footer-company">
             <div className="flex items-center gap-4">
-              <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-white/15 bg-white">
-                <Image src="/explora-red-valley-logo.jpeg" alt={company.name} fill sizes="56px" className="object-cover" />
+              <span className="relative h-14 w-14 shrink-0">
+                <Image src="/logo.png" alt={company.name} fill sizes="56px" className="object-contain" />
               </span>
               <div>
                 <p className="text-lg font-black uppercase tracking-[.12em] text-white">{company.name}</p>

@@ -20,33 +20,33 @@ type LegalSlug = (typeof legalSlugs)[number];
 const legalCopy: Record<Locale, Record<LegalSlug, { title: string; intro: string; points: string[] }>> = {
   es: {
     "politica-privacidad": {
-      title: "Politica de Privacidad",
+      title: "Política de Privacidad",
       intro: "Contenido provisional pendiente de validacion legal por el cliente.",
       points: ["Se informara como se recopilan y usan los datos de contacto.", "Se detallaran los canales para solicitudes de privacidad.", "No se incluyen datos legales finales hasta recibir confirmacion oficial."]
     },
     "proteccion-datos-personales": {
-      title: "Politica de Proteccion de Datos Personales",
+      title: "Política de Protección de Datos Personales",
       intro: "Contenido provisional para documentar el tratamiento responsable de datos.",
-      points: ["Se indicaran finalidades de reserva y atencion al viajero.", "Se explicaran derechos de acceso, rectificacion y cancelacion.", "El texto final debe revisarse con asesoria legal local."]
+      points: ["Se indicarán finalidades de reserva y atención al viajero.", "Se explicarán derechos de acceso, rectificación y cancelación.", "El texto final debe revisarse con asesoría legal local."]
     },
     "terminos-condiciones": {
-      title: "Terminos y Condiciones",
+      title: "Términos y Condiciones",
       intro: "Condiciones comerciales referenciales hasta que el cliente entregue sus politicas oficiales.",
       points: ["Las reservas quedan sujetas a disponibilidad.", "Precios, horarios e itinerarios pueden confirmarse por WhatsApp.", "Las condiciones finales se comunicaran antes del pago."]
     },
     "politica-cookies": {
-      title: "Politica de Cookies",
+      title: "Política de Cookies",
       intro: "Aviso provisional sobre tecnologias de medicion y mejora del sitio.",
       points: ["El sitio puede usar cookies tecnicas y analiticas.", "Se actualizara si se integran pixeles publicitarios.", "El cliente debera aprobar el texto final."]
     },
     "medios-pago": {
       title: "Medios de Pago",
-      intro: "Informacion provisional sobre formas de pago disponibles.",
+      intro: "Información provisional sobre formas de pago disponibles.",
       points: ["Los medios habilitados se confirmaran antes de la reserva.", "No se declaran pasarelas o cuentas no confirmadas.", "El comprobante y condiciones de pago seran indicados por el equipo comercial."]
     },
     "politica-cancelacion": {
-      title: "Politica de cancelacion",
-      intro: "Politica referencial pendiente de confirmacion operativa.",
+      title: "Política de cancelación",
+      intro: "Política referencial pendiente de confirmación operativa.",
       points: ["Cambios por clima o seguridad pueden modificar la ruta.", "Cancelaciones y reprogramaciones se confirmaran por escrito.", "No se establecen penalidades finales sin aprobacion del cliente."]
     },
     "libro-reclamaciones": {
@@ -55,9 +55,9 @@ const legalCopy: Record<Locale, Record<LegalSlug, { title: string; intro: string
       points: ["El formulario oficial sera agregado cuando el cliente entregue el enlace o requisito aplicable.", "No se reemplaza el mecanismo legal definitivo.", "Los datos de razon social y RUC estan pendientes de confirmacion."]
     },
     "esnna-mincetur": {
-      title: "Informacion ESNNA/MINCETUR",
+      title: "Información ESNNA/MINCETUR",
       intro: "Bloque informativo provisional sobre prevencion ESNNA y seguridad del viajero.",
-      points: ["No se afirman certificaciones ni registros no confirmados.", "Se incluira la informacion oficial cuando el cliente la proporcione.", "La comunicacion final debe alinearse a la normativa aplicable."]
+      points: ["No se afirman certificaciones ni registros no confirmados.", "Se incluirá la información oficial cuando el cliente la proporcione.", "La comunicación final debe alinearse a la normativa aplicable."]
     }
   },
   en: {

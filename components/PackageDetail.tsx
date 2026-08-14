@@ -45,13 +45,13 @@ const packageCopy: Record<Locale, {
     from: "Desde",
     reservePackage: "Reservar este paquete",
     experience: "La experiencia",
-    detailsTitle: "Detalles para decidir rapido.",
+    detailsTitle: "Detalles para decidir rápido.",
     meetingPoint: "Punto de encuentro",
     recommendedAge: "Edad recomendada",
     people: "Personas",
     availability: "Disponibilidad",
     feature: "Caracteristica principal",
-    policy: "Politica",
+    policy: "Política",
     itinerary: "Itinerario",
     itineraryTitle: "El camino por etapas.",
     includes: "Incluye",
@@ -59,7 +59,7 @@ const packageCopy: Record<Locale, {
     packageGallery: "Galeria del paquete",
     galleryTitle: "Mira la ruta antes de reservar.",
     recommendations: "Recomendaciones",
-    relatedKicker: "Tambien puedes mirar",
+    relatedKicker: "También puedes mirar",
     relatedTitle: "Paquetes relacionados.",
     reserveNow: "Reservar ahora"
   },
@@ -237,7 +237,7 @@ export function PackageDetail({ pkg, locale }: { pkg: TourPackage; locale: Local
               {pkg.gallery.map((src, index) => (
                 <Reveal key={src} delay={index * .05}>
                   <div className={`relative overflow-hidden rounded-[2rem] border border-white/10 ${index === 0 ? "h-[520px] md:col-span-2" : "h-[250px]"}`}>
-                    <Image src={src} alt={`${pkg.name} fotografia ${index + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+                    <Image src={src} alt={`${pkg.name} fotografía ${index + 1}`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
                   </div>
                 </Reveal>
               ))}

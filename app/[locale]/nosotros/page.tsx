@@ -22,19 +22,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   return (
     <>
       <NavBar />
-      <main className="bg-white pt-32 text-slate-950">
+      <main className="bg-white pt-40 text-slate-950">
         <section className="relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_18%_0%,rgba(247,183,51,.22),transparent_30rem),radial-gradient(ellipse_at_78%_12%,rgba(239,59,31,.12),transparent_28rem)]" />
           <div className="relative mx-auto max-w-7xl px-5 pb-20">
-          <div className="max-w-5xl">
-            <p className="text-sm font-black uppercase tracking-[.22em] text-ember">{copy.kicker}</p>
-            <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 md:text-6xl">{copy.title}</h1>
-            <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-600 md:text-xl">{copy.subtitle}</p>
-          </div>
-
-          <div className="mt-10 grid gap-7 lg:grid-cols-[.95fr_1.05fr]">
+          <div className="grid gap-7 lg:grid-cols-[.95fr_1.05fr]">
             <article className="relative min-h-[560px] overflow-hidden rounded-[2rem] bg-slate-900 shadow-2xl">
-              <Image src="/pexels-gala-briela-842980063-35925134.jpg" alt={copy.heroTitle} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+              <Image src="/pexels-gala-briela-842980063-35925134.jpg" alt={copy.heroTitle} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="scale-[1.02] object-cover blur-[2px]" />
               <div className="absolute inset-0 bg-gradient-to-r from-black/88 via-black/66 to-black/28" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/32" />
               <div className="relative z-10 flex min-h-[560px] flex-col justify-end p-7 md:p-10">
