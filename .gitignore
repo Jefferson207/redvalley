@@ -13,3 +13,6 @@
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+
+# cPanel endpoint secrets
+api/reservation.config.php

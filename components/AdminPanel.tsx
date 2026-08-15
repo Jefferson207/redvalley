@@ -820,7 +820,6 @@ function ImageManager({
   onUpload: (event: React.ChangeEvent<HTMLInputElement>) => void;
   loading: boolean;
 }) {
-  const [url, setUrl] = useState("");
   const remove = (index: number) =>
     onChange(values.filter((_, position) => position !== index));
   const move = (index: number, direction: -1 | 1) => {
@@ -829,12 +828,6 @@ function ImageManager({
     const updated = [...values];
     [updated[index], updated[target]] = [updated[target], updated[index]];
     onChange(updated);
-  };
-  const addUrl = () => {
-    const clean = url.trim();
-    if (!clean) return;
-    onChange([...values, clean]);
-    setUrl("");
   };
   return (
     <div>
@@ -894,21 +887,6 @@ function ImageManager({
           onChange={onUpload}
         />
       </label>
-      <div className="mt-3 flex gap-2">
-        <input
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          placeholder="Pega aquí la URL de una imagen"
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 p-3 text-sm"
-        />
-        <button
-          type="button"
-          onClick={addUrl}
-          className="rounded-xl bg-slate-950 px-4 text-sm font-bold text-white"
-        >
-          Agregar
-        </button>
-      </div>
     </div>
   );
 }

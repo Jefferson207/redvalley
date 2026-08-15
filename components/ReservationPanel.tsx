@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { TourPackage } from "@/data/packages";
 import { getMinDate } from "@/lib/reservation";
-import { useSiteSettings } from "./SiteSettingsProvider";
 
 type Props = {
   pkg: TourPackage | null;
@@ -30,15 +29,16 @@ const inputClass = "w-full rounded-2xl border border-white/15 bg-white/[.07] px-
 
 export function ReservationPanel({ pkg, open, onClose }: Props) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<ReservationForm>({ date: "", adults: 2, children: 0, firstName: "", lastName: "", email: "", phone: "", country: "", pickup: "", description: "" });
-  const { company } = useSiteSettings();
 
   useEffect(() => {
     if (!open) return;
     setForm({ date: "", adults: 2, children: 0, firstName: "", lastName: "", email: "", phone: "", country: "", pickup: "", description: "" });
     setStep(1);
     setSubmitted(false);
+    setSubmitError("");
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -48,7 +48,7 @@ export function ReservationPanel({ pkg, open, onClose }: Props) {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || !pkg) return null;
 
@@ -57,28 +57,15 @@ export function ReservationPanel({ pkg, open, onClose }: Props) {
     if (formElement?.reportValidity()) setStep(2);
   };
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const subject = `Nueva reserva: ${pkg.name} - ${form.date}`;
-    const body = [
-      "Nueva solicitud de reserva",
-      "",
-      `Paquete: ${pkg.name}`,
-      `Fecha deseada: ${form.date}`,
-      `Adultos: ${form.adults}`,
-      `Niños: ${form.children}`,
-      "",
-      "Datos del cliente",
-      `Nombres: ${form.firstName}`,
-      `Apellidos: ${form.lastName}`,
-      `Correo: ${form.email}`,
-      `Celular: ${form.phone}`,
-      `País: ${form.country}`,
-      `Punto de recojo: ${form.pickup}`,
-      `Descripción: ${form.description || "Sin descripción adicional"}`
-    ].join("\n");
-    window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSubmitted(true);
+    setSubmitError("");
+    try {
+      const response = await fetch("/api/reservations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tour: pkg.name, ...form }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) return setSubmitError(data.error ?? "No se pudo enviar la solicitud. Inténtalo nuevamente.");
+      setSubmitted(true);
+    } catch { setSubmitError("No se pudo conectar. Revisa tu conexión e inténtalo nuevamente."); }
   };
 
   return (
@@ -105,6 +92,7 @@ export function ReservationPanel({ pkg, open, onClose }: Props) {
           <form onSubmit={submit} className="flex flex-1 flex-col p-5 md:p-8">
             <div className="flex gap-2"><span className={`h-1.5 flex-1 rounded-full ${step >= 1 ? "bg-ember" : "bg-white/15"}`} /><span className={`h-1.5 flex-1 rounded-full ${step >= 2 ? "bg-ember" : "bg-white/15"}`} /></div>
             {step === 1 ? <div className="mt-7 flex-1"><p className="text-sm font-black uppercase tracking-[.16em] text-solar">Paso 1 de 2</p><h3 className="mt-2 text-2xl font-black text-white">Datos de la reserva</h3><div className="mt-7 space-y-5"><Field label="Fecha deseada"><input className={inputClass} type="date" min={getMinDate()} required value={form.date} onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} /></Field><Field label="Cantidad de adultos"><input className={inputClass} type="number" min={1} required value={form.adults} onChange={(event) => setForm((current) => ({ ...current, adults: Number(event.target.value) }))} /></Field><Field label="Cantidad de niños"><input className={inputClass} type="number" min={0} required value={form.children} onChange={(event) => setForm((current) => ({ ...current, children: Number(event.target.value) }))} /></Field></div></div> : <div className="mt-7 flex-1"><p className="text-sm font-black uppercase tracking-[.16em] text-solar">Paso 2 de 2</p><h3 className="mt-2 text-2xl font-black text-white">Datos de contacto</h3><div className="mt-7 space-y-5"><Field label="Nombres"><input className={inputClass} required value={form.firstName} onChange={(event) => setForm((current) => ({ ...current, firstName: event.target.value }))} /></Field><Field label="Apellidos"><input className={inputClass} required value={form.lastName} onChange={(event) => setForm((current) => ({ ...current, lastName: event.target.value }))} /></Field><Field label="Correo electrónico"><input className={inputClass} type="email" required placeholder="nombre@correo.com" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} /></Field><Field label="Celular"><input className={inputClass} type="tel" minLength={7} required placeholder="+51 906 415 908" value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} /></Field><Field label="País"><input className={inputClass} required placeholder="Perú" value={form.country} onChange={(event) => setForm((current) => ({ ...current, country: event.target.value }))} /></Field><Field label="¿Dónde será el recojo?"><input className={inputClass} required placeholder="Hotel, dirección o punto de encuentro" value={form.pickup} onChange={(event) => setForm((current) => ({ ...current, pickup: event.target.value }))} /></Field><Field label="Descripción de la reserva (opcional)"><textarea className={`${inputClass} min-h-28 resize-none`} placeholder="Indica cualquier detalle adicional para tu reserva" value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} /></Field></div></div>}
+            {submitError && <p className="mt-5 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-200">{submitError}</p>}
             <div className="mt-8 flex gap-3">{step === 2 && <button className="rounded-2xl border border-white/20 px-5 text-white" type="button" onClick={() => setStep(1)} aria-label="Volver"><ArrowLeft size={19} /></button>}{step === 1 ? <button className="flex-1 rounded-2xl bg-solar px-5 py-4 font-black text-black" type="button" onClick={continueToContact}>Continuar</button> : <button className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-ember px-5 py-4 font-black text-white" type="submit"><Mail size={19} /> Enviar solicitud</button>}</div>
           </form>
         )}
