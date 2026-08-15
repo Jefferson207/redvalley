@@ -84,8 +84,8 @@ export function ReservationPanel({ pkg, open, onClose }: Props) {
         {submitted ? (
           <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
             <span className="grid h-16 w-16 place-items-center rounded-full bg-emerald-500/15 text-emerald-400"><CheckCircle2 size={34} /></span>
-            <h3 className="mt-6 text-3xl font-black text-white">Solicitud preparada</h3>
-            <p className="mt-4 max-w-md leading-7 text-white/75">Envía el correo que se abrió para completar tu solicitud. Un asesor se comunicará con usted a la brevedad.</p>
+            <h3 className="mt-6 text-3xl font-black text-white">¡Solicitud enviada!</h3>
+            <p className="mt-4 max-w-md leading-7 text-white/75">Tu reserva fue enviada exitosamente. Muy pronto un asesor se comunicará contigo para confirmar los detalles.</p>
             <button className="mt-8 rounded-2xl bg-solar px-6 py-3 font-black text-black" type="button" onClick={onClose}>Cerrar</button>
           </div>
         ) : (
