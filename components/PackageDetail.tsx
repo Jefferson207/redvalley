@@ -11,6 +11,7 @@ import { ReservationPanel } from "./ReservationPanel";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
 import { useSiteSettings } from "./SiteSettingsProvider";
+import { localizeTour, localizeTours } from "@/lib/tour-i18n";
 
 const packageCopy: Record<Locale, {
   back: string;
@@ -118,10 +119,11 @@ const packageCopy: Record<Locale, {
   }
 };
 
-export function PackageDetail({ pkg, locale }: { pkg: TourPackage; locale: Locale }) {
+export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; locale: Locale }) {
   const [reserveOpen, setReserveOpen] = useState(false);
   const { tourPackages } = useSiteSettings();
-  const related = tourPackages.filter((item) => item.slug !== pkg.slug).slice(0, 2);
+  const pkg = localizeTour(sourcePkg, locale);
+  const related = localizeTours(tourPackages, locale).filter((item) => item.slug !== pkg.slug).slice(0, 2);
   const c = packageCopy[locale];
 
   return (

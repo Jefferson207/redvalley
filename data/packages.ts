@@ -18,7 +18,7 @@ export type TourPackage = {
   duration: string;
   departureTime: string;
   meetingPoint: string;
-  difficulty: "Suave" | "Moderada" | "Alta";
+  difficulty: string;
   recommendedAge: string;
   minPeople: number;
   maxPeople: number;

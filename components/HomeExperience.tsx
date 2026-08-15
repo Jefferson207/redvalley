@@ -15,14 +15,17 @@ import { ReservationPanel } from "./ReservationPanel";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
 import { useSiteSettings } from "./SiteSettingsProvider";
+import { localizeTours } from "@/lib/tour-i18n";
 
 export function HomeExperience({ locale }: { locale: Locale }) {
   const [selected, setSelected] = useState<TourPackage | null>(null);
-  const [category, setCategory] = useState("Todos");
+  const [category, setCategory] = useState("all");
   const [heroSlide, setHeroSlide] = useState(0);
   const copy = homeCopy[locale];
-  const { tourPackages, carouselImages, galleryImages } = useSiteSettings();
-  const categories = useMemo(() => ["Todos", ...Array.from(new Set(tourPackages.map((pkg) => pkg.category)))], [tourPackages]);
+  const { tourPackages: configuredTours, carouselImages, galleryImages } = useSiteSettings();
+  const tourPackages = useMemo(() => localizeTours(configuredTours, locale), [configuredTours, locale]);
+  const allLabel = locale === "en" ? "All" : locale === "pt" ? "Todos" : "Todos";
+  const categories = useMemo(() => ["all", ...Array.from(new Set(tourPackages.map((pkg) => pkg.category)))], [tourPackages]);
   const routeStepIcons = [MapPinned, ClipboardCheck, ShieldCheck, Bike];
   const heroSlides = useMemo(() => tourPackages.map((pkg, index) => ({
     image: carouselImages[index % carouselImages.length] ?? pkg.heroImage,
@@ -34,7 +37,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   const filtered = useMemo(
     () =>
       tourPackages.filter((pkg) => {
-        return category === "Todos" || pkg.category === category;
+        return category === "all" || pkg.category === category;
       }),
     [category]
   );
@@ -158,7 +161,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                   <div className="flex flex-wrap gap-1.5">
                     {categories.map((item) => (
                       <button key={item} onClick={() => setCategory(item)} className={`rounded-full px-3 py-1.5 text-xs font-black transition ${category === item ? "bg-solar text-black" : "bg-white/9 text-white/68 hover:bg-white/14 hover:text-white"}`} type="button">
-                        {item}
+                        {item === "all" ? allLabel : item}
                       </button>
                     ))}
                   </div>
