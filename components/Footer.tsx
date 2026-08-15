@@ -11,13 +11,15 @@ import {
   MessageCircle,
   Music2,
   Phone,
-  ShieldCheck
+  ShieldCheck,
+  X
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { company } from "@/data/company";
+import { createPortal } from "react-dom";
 import { Link } from "@/i18n/navigation";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 type LinkItem = {
   label: string;
@@ -27,6 +29,8 @@ type LinkItem = {
 export function Footer() {
   const t = useTranslations("footer");
   const year = new Date().getFullYear();
+  const [protectOpen, setProtectOpen] = useState(false);
+  const { company } = useSiteSettings();
   const quickLinks = t.raw("quickLinks.items") as LinkItem[];
   const legalLinks = t.raw("legal.items") as LinkItem[];
 
@@ -64,7 +68,7 @@ export function Footer() {
           </FooterAccordion>
 
           <FooterAccordion title={t("legal.title")} defaultOpen={false}>
-            <FooterLinks items={legalLinks} icon="legal" />
+            <FooterLinks items={legalLinks} icon="legal" onOpenProtect={() => setProtectOpen(true)} />
             <div className="mt-6 rounded-2xl border border-solar/20 bg-solar/[.06] p-4">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-solar/15 text-solar">
                 <ShieldCheck size={20} />
@@ -104,6 +108,17 @@ export function Footer() {
           </div>
         </div>
       </div>
+      {protectOpen && typeof document !== "undefined" ? createPortal(
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Información ESNNA/MINCETUR" onMouseDown={(event) => { if (event.target === event.currentTarget) setProtectOpen(false); }}>
+          <div className="relative flex max-h-[92vh] max-w-[95vw] items-center justify-center rounded-3xl bg-white p-2 shadow-2xl">
+            <button type="button" onClick={() => setProtectOpen(false)} aria-label="Cerrar" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black text-white shadow-lg">
+              <X size={20} />
+            </button>
+            <Image src="/protegeme.png" alt="Información ESNNA/MINCETUR" width={1054} height={1492} className="max-h-[90vh] w-auto max-w-full rounded-2xl object-contain" />
+          </div>
+        </div>,
+        document.body
+      ) : null}
     </footer>
   );
 }
@@ -121,15 +136,22 @@ function FooterAccordion({ title, children, defaultOpen }: { title: string; chil
   );
 }
 
-function FooterLinks({ items, icon }: { items: LinkItem[]; icon?: "legal" }) {
+function FooterLinks({ items, icon, onOpenProtect }: { items: LinkItem[]; icon?: "legal"; onOpenProtect?: () => void }) {
   return (
     <ul className="space-y-2">
       {items.map((item) => (
         <li key={`${item.href}-${item.label}`}>
-          <Link href={item.href} className="footer-link">
-            {icon ? <FileText size={16} /> : <ExternalLink size={15} />}
-            <span>{item.label}</span>
-          </Link>
+          {item.href === "/legal/esnna-mincetur" && onOpenProtect ? (
+            <button type="button" onClick={onOpenProtect} className="footer-link w-full text-left">
+              <FileText size={16} />
+              <span>{item.label}</span>
+            </button>
+          ) : (
+            <Link href={item.href} className="footer-link">
+              {icon ? <FileText size={16} /> : <ExternalLink size={15} />}
+              <span>{item.label}</span>
+            </Link>
+          )}
         </li>
       ))}
     </ul>

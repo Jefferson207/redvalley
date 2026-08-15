@@ -12,7 +12,7 @@ export function getMinDate() {
 }
 
 export function calculateTotal(pkg: TourPackage, values: PriceValues) {
-  const base = pkg.promoPrice ?? pkg.price;
+  const base = pkg.promoPrice ?? pkg.price ?? 0;
   const childPrice = Math.round(base * 0.75);
   const individualFee = values.mode === "Individual" ? 35 * values.atvs : 0;
   return values.adults * base + values.children * childPrice + individualFee;

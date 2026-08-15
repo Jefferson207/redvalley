@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteSettingsProvider } from "@/components/SiteSettingsProvider";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: "Explora Red Valley | Cuatrimotos en Cusco",
@@ -19,10 +21,11 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getSiteSettings();
   return (
     <html lang="es">
-      <body className="noise">{children}</body>
+      <body className="noise"><SiteSettingsProvider settings={settings}>{children}</SiteSettingsProvider></body>
     </html>
   );
 }

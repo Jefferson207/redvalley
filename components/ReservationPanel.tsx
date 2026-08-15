@@ -3,9 +3,9 @@
 import { ArrowLeft, CalendarDays, CheckCircle2, Mail, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { company } from "@/data/company";
 import type { TourPackage } from "@/data/packages";
 import { getMinDate } from "@/lib/reservation";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 type Props = {
   pkg: TourPackage | null;
@@ -32,6 +32,7 @@ export function ReservationPanel({ pkg, open, onClose }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<ReservationForm>({ date: "", adults: 2, children: 0, firstName: "", lastName: "", email: "", phone: "", country: "", pickup: "", description: "" });
+  const { company } = useSiteSettings();
 
   useEffect(() => {
     if (!open) return;

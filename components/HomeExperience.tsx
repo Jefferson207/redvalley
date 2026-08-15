@@ -5,7 +5,7 @@ import { ArrowRight, Bike, ChevronDown, ClipboardCheck, Clock, Gauge, MapPin, Ma
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { homeCopy } from "@/data/content";
-import { categories, tourPackages, type TourPackage } from "@/data/packages";
+import type { TourPackage } from "@/data/packages";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { Footer } from "./Footer";
@@ -14,19 +14,22 @@ import { NavBar } from "./NavBar";
 import { ReservationPanel } from "./ReservationPanel";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function HomeExperience({ locale }: { locale: Locale }) {
   const [selected, setSelected] = useState<TourPackage | null>(null);
   const [category, setCategory] = useState("Todos");
   const [heroSlide, setHeroSlide] = useState(0);
   const copy = homeCopy[locale];
+  const { tourPackages, carouselImages, galleryImages } = useSiteSettings();
+  const categories = useMemo(() => ["Todos", ...Array.from(new Set(tourPackages.map((pkg) => pkg.category)))], [tourPackages]);
   const routeStepIcons = [MapPinned, ClipboardCheck, ShieldCheck, Bike];
-  const heroSlides = useMemo(() => tourPackages.map((pkg) => ({
-    image: pkg.heroImage,
+  const heroSlides = useMemo(() => tourPackages.map((pkg, index) => ({
+    image: carouselImages[index % carouselImages.length] ?? pkg.heroImage,
     title: pkg.name,
     category: pkg.category,
     text: pkg.tagline
-  })), []);
+  })), [carouselImages, tourPackages]);
 
   const filtered = useMemo(
     () =>
@@ -173,7 +176,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                       <div className="absolute bottom-0 left-0 right-0 z-10 p-6">
                         <h3 className="cinema-title text-xl">{pkg.name}</h3>
                         <p className="mt-3 text-white/72">{pkg.shortDescription}</p>
-                        <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
+                        <div className="mt-5 grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
                           <Pill icon={<Clock size={15} />} text={pkg.duration} />
                           <Pill icon={<Gauge size={15} />} text={pkg.difficulty} />
                           <Pill icon={<MapPin size={15} />} text={pkg.departureTime} />
@@ -181,7 +184,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                         <div className="mt-5 flex items-center justify-between gap-3">
                           <div>
                             <p className="text-xs uppercase tracking-[.18em] text-white/48">{copy.from}</p>
-                            <p className="text-2xl font-black text-solar">{pkg.currency} {pkg.promoPrice ?? pkg.price}</p>
+                            <p className="text-2xl font-black text-solar">{pkg.price ? `${pkg.currency} ${pkg.promoPrice ?? pkg.price}` : "Consultar"}</p>
                           </div>
                           <div className="relative z-20 flex translate-y-2 gap-2 opacity-90 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                             <Link href={`/paquetes/${pkg.slug}`} className="rounded-full border border-white/15 bg-white/10 px-4 py-3 text-sm font-bold">{copy.view}</Link>
@@ -236,7 +239,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
             </Reveal>
             <div className="gallery-marquee mask-fade mt-8 overflow-hidden pb-4">
               <div className="gallery-track">
-                {[...tourPackages.flatMap((pkg) => pkg.gallery), ...tourPackages.flatMap((pkg) => pkg.gallery)].map((src, index) => (
+                {[...galleryImages, ...galleryImages].map((src, index) => (
                   <button key={`${src}-${index}`} className={`group relative shrink-0 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-slate-100 shadow-sm ${index % 3 === 0 ? "h-[320px] w-[250px]" : "mt-8 h-[270px] w-[220px]"}`} type="button" aria-label="Open photo">
                     <Image src={src} alt="Adventure landscape in Cusco" fill sizes="280px" className="object-cover transition duration-700 group-hover:scale-110" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent opacity-0 transition group-hover:opacity-100" />

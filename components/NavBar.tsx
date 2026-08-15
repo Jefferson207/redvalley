@@ -1,10 +1,11 @@
 "use client";
 
-import { Menu, MessageCircle, X } from "lucide-react";
+import { Facebook, Instagram, Menu, MessageCircle, Music2, X } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function NavBar() {
   const [open, setOpen] = useState(false);
@@ -13,6 +14,7 @@ export function NavBar() {
   const brand = useTranslations("brand");
   const locale = useLocale();
   const pathname = usePathname();
+  const { company } = useSiteSettings();
   const links = [
     [t("home"), "/#inicio"],
     [t("experiences"), "/#experiencias"],
@@ -37,7 +39,7 @@ export function NavBar() {
         aria-label="Navegacion principal"
       >
         <Link href="/#inicio" className="flex min-w-0 items-center gap-3">
-          <span className="relative h-24 w-24 shrink-0">
+          <span className="relative h-14 w-14 shrink-0 sm:h-16 sm:w-16 lg:h-24 lg:w-24">
             <Image src="/logo.png" alt="Explora Red Valley" fill sizes="96px" className="object-contain" priority />
           </span>
           <span className="hidden min-w-0 sm:block">
@@ -110,6 +112,17 @@ export function NavBar() {
           </Link>
         </div>
       ) : null}
+      <aside className="fixed left-4 top-1/2 hidden -translate-y-1/2 flex-col gap-2 rounded-full border border-white/15 bg-black/70 p-2 shadow-xl backdrop-blur-md md:flex" aria-label="Redes sociales">
+        <a href={company.socialLinks.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-[#1877F2] hover:text-white">
+          <Facebook size={20} />
+        </a>
+        <a href={company.socialLinks.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-[#E4405F] hover:text-white">
+          <Instagram size={20} />
+        </a>
+        <a href={company.socialLinks.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="grid h-10 w-10 place-items-center rounded-full text-white transition hover:bg-white hover:text-black">
+          <Music2 size={20} />
+        </a>
+      </aside>
     </header>
   );
 }

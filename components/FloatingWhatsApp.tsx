@@ -3,10 +3,11 @@
 import { MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { company } from "@/data/company";
+import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function FloatingWhatsApp() {
   const t = useTranslations("floatingWhatsapp");
+  const { company } = useSiteSettings();
 
   return (
     <a

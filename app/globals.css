@@ -793,6 +793,10 @@ body {
     height: 3.75rem;
   }
 
+  .floating-whatsapp {
+    bottom: 5.75rem;
+  }
+
   .floating-whatsapp-card {
     right: 0;
     padding: .9rem 1rem;
@@ -1025,7 +1029,7 @@ a {
   display: flex;
   width: max-content;
   gap: 1.25rem;
-  animation: gallerySlide 34s linear infinite;
+  animation: gallerySlide 150s linear infinite;
 }
 
 .gallery-marquee:hover .gallery-track {
