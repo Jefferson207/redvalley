@@ -135,11 +135,13 @@ export function PackageDetail({ pkg, locale }: { pkg: TourPackage; locale: Local
           <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
           <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-end px-5 pb-20 pt-44 md:pb-24 md:pt-48">
             <div className="max-w-4xl">
-              <Link href="/#experiencias" className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold backdrop-blur">
-                <ArrowLeft size={17} />
-                {c.back}
-              </Link>
-              <p className="mb-4 inline-flex rounded-full bg-solar px-4 py-2 text-sm font-black uppercase tracking-[.18em] text-black">{pkg.category}</p>
+              <div className="mb-8 flex flex-wrap items-center gap-4">
+                <Link href="/#experiencias" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold backdrop-blur">
+                  <ArrowLeft size={17} />
+                  {c.back}
+                </Link>
+                <p className="inline-flex rounded-full bg-solar px-4 py-2 text-sm font-black uppercase tracking-[.18em] text-black">{pkg.category}</p>
+              </div>
               <h1 className="cinema-title break-words text-4xl md:text-5xl xl:text-6xl">{pkg.name}</h1>
               <p className="mt-6 max-w-2xl text-xl leading-8 text-white/78">{pkg.tagline}</p>
               <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-4">
