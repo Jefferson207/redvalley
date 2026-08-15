@@ -54,7 +54,7 @@ $required = ['tour', 'date', 'firstName', 'lastName', 'email', 'phone', 'country
 foreach ($required as $field) {
   if (empty($data[$field]) || !is_string($data[$field])) {
     http_response_code(422);
-    echo json_encode(['error' => 'Falta información obligatoria.']);
+    echo json_encode(['error' => 'Falta información obligatoria....']);
     exit;
   }
 }
