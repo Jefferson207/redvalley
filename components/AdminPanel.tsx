@@ -15,25 +15,18 @@ export function AdminPanel({
   initialSettings: SiteSettings;
 }) {
   const [settings, setSettings] = useState(initialSettings);
-  const [section, setSection] = useState<"social" | "tours" | "images">(
+  const [section, setSection] = useState<"social" | "branding" | "home" | "about" | "faq" | "legal" | "categories" | "tours" | "images">(
     "social",
   );
   const [editing, setEditing] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
+  const [newCategory, setNewCategory] = useState("");
   const [page, setPage] = useState(1);
   const [message, setMessage] = useState("");
   const [uploading, setUploading] = useState<string | null>(null);
   const tour = editing === null ? null : settings.tourPackages[editing];
-  const categories = useMemo(
-    () => [
-      "Todas",
-      ...Array.from(
-        new Set(settings.tourPackages.map((item) => item.category)),
-      ),
-    ],
-    [settings.tourPackages],
-  );
+  const categories = useMemo(() => ["Todas", ...settings.categories], [settings.categories]);
   const filtered = settings.tourPackages.filter(
     (item) =>
       (category === "Todas" || item.category === category) &&
@@ -64,6 +57,11 @@ export function AdminPanel({
         socialLinks: { ...current.company.socialLinks, [key]: value },
       },
     }));
+  const updateCompany = (key: Exclude<keyof SiteSettings["company"], "socialLinks">, value: string) =>
+    setSettings((current) => ({
+      ...current,
+      company: { ...current.company, [key]: value },
+    }));
   const lines = (value: string) =>
     value
       .split("\n")
@@ -72,6 +70,39 @@ export function AdminPanel({
   const updateImages = (key: "galleryImages", value: string) =>
     setSettings((current) => ({ ...current, [key]: lines(value) }));
   const closeModal = () => setEditing(null);
+  const addCategory = () => {
+    const name = newCategory.trim();
+    if (!name) return;
+    if (settings.categories.some((item) => item.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      setMessage("Esta categoría ya existe.");
+      return;
+    }
+    setSettings((current) => ({ ...current, categories: [...current.categories, name] }));
+    setNewCategory("");
+    setMessage("Categoría creada. Guarda y publica para confirmarla.");
+  };
+  const removeCategory = (name: string) => {
+    if (settings.tourPackages.some((item) => item.category === name)) {
+      setMessage("No puedes eliminar una categoría que está en uso por una experiencia.");
+      return;
+    }
+    setSettings((current) => ({ ...current, categories: current.categories.filter((item) => item !== name) }));
+    setMessage("Categoría eliminada. Guarda y publica para confirmar el cambio.");
+  };
+  const renameCategory = (name: string) => {
+    const next = window.prompt("Nuevo nombre de la categoría:", name)?.trim();
+    if (!next || next === name) return;
+    if (settings.categories.some((item) => item !== name && item.toLocaleLowerCase() === next.toLocaleLowerCase())) {
+      setMessage("Ya existe una categoría con ese nombre.");
+      return;
+    }
+    setSettings((current) => ({
+      ...current,
+      categories: current.categories.map((item) => item === name ? next : item),
+      tourPackages: current.tourPackages.map((tour) => tour.category === name ? { ...tour, category: next } : tour),
+    }));
+    setMessage("Categoría actualizada. Guarda y publica para confirmar el cambio.");
+  };
   const deleteExperience = (index: number) => {
     const item = settings.tourPackages[index];
     if (!window.confirm(`¿Eliminar la experiencia “${item.name}”?`)) return;
@@ -89,6 +120,7 @@ export function AdminPanel({
     const sample = settings.tourPackages[0];
     const fresh: TourPackage = {
       ...sample,
+      category: settings.categories[0] ?? sample.category,
       slug: `nueva-experiencia-${Date.now()}`,
       name: "Nueva experiencia",
       tagline: "Describe esta experiencia.",
@@ -105,7 +137,7 @@ export function AdminPanel({
     }));
     setEditing(settings.tourPackages.length);
   };
-  async function upload(file: File, target: "hero" | "gallery" | "marquee") {
+  async function upload(file: File, target: "hero" | "gallery" | "marquee" | "brand" | "about" | "protect") {
     if ((target === "hero" || target === "gallery") && !tour) return;
     setUploading(target);
     const form = new FormData();
@@ -119,6 +151,12 @@ export function AdminPanel({
     else if (target === "hero") updateTour("heroImage", data.url);
     else if (target === "gallery")
       updateTour("gallery", [...tour!.gallery, data.url]);
+    else if (target === "brand")
+      setSettings((current) => ({ ...current, branding: { ...current.branding, logoUrl: data.url! } }));
+    else if (target === "about")
+      setSettings((current) => ({ ...current, about: { ...current.about, heroImage: data.url! } }));
+    else if (target === "protect")
+      setSettings((current) => ({ ...current, legalPages: { ...current.legalPages, "esnna-mincetur": { ...current.legalPages["esnna-mincetur"], image: data.url! } } }));
     else
       setSettings((current) => ({
         ...current,
@@ -127,7 +165,7 @@ export function AdminPanel({
     setUploading(null);
   }
   const file =
-    (target: "hero" | "gallery" | "marquee") =>
+    (target: "hero" | "gallery" | "marquee" | "brand" | "about" | "protect") =>
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const selected = event.target.files?.[0];
       if (selected) upload(selected, target);
@@ -170,7 +208,13 @@ export function AdminPanel({
         <nav className="mt-6 flex flex-wrap gap-2">
           {(
             [
-              ["social", "Redes sociales"],
+              ["social", "Footer y contacto"],
+              ["branding", "Identidad y logo"],
+              ["home", "Portada"],
+              ["about", "Nosotros"],
+              ["faq", "Preguntas frecuentes"],
+              ["legal", "Documentos legales"],
+              ["categories", "Categorías"],
               ["tours", "Experiencias"],
               ["images", "Galería en movimiento"],
             ] as const
@@ -188,8 +232,36 @@ export function AdminPanel({
           {section === "social" && (
             <div className="grid gap-5 md:grid-cols-2">
               <h2 className="col-span-full text-2xl font-black">
-                Redes y contacto
+                Footer y datos de contacto
               </h2>
+              <p className="col-span-full -mt-3 text-sm text-slate-500">
+                Esta información se publica en el footer del sitio. Guarda los cambios para actualizarlos.
+              </p>
+              {(
+                [
+                  ["name", "Nombre de la empresa"],
+                  ["legalName", "Razón social"],
+                  ["ruc", "RUC"],
+                  ["serviceType", "Tipo de servicio"],
+                  ["address", "Dirección"],
+                  ["location", "Ubicación"],
+                  ["phone", "Teléfono"],
+                  ["whatsapp", "Número de WhatsApp"],
+                  ["email", "Correo de reservas"],
+                  ["schedule", "Horario de atención"],
+                  ["googleMapsUrl", "Enlace de Google Maps"],
+                ] as const
+              ).map(([key, label]) => (
+                <label key={key} className="text-sm font-bold">
+                  {label}
+                  <input
+                    value={settings.company[key]}
+                    onChange={(event) => updateCompany(key, event.target.value)}
+                    className={input}
+                  />
+                </label>
+              ))}
+              <h3 className="col-span-full mt-3 border-t pt-5 text-lg font-black">Redes sociales</h3>
               {(
                 [
                   ["whatsapp", "WhatsApp"],
@@ -207,38 +279,67 @@ export function AdminPanel({
                   />
                 </label>
               ))}
-              <label className="text-sm font-bold">
-                Correo de reservas
-                <input
-                  value={settings.company.email}
-                  onChange={(event) =>
-                    setSettings((current) => ({
-                      ...current,
-                      company: {
-                        ...current.company,
-                        email: event.target.value,
-                      },
-                    }))
-                  }
-                  className={input}
-                />
-              </label>
-              <label className="text-sm font-bold">
-                Teléfono
-                <input
-                  value={settings.company.phone}
-                  onChange={(event) =>
-                    setSettings((current) => ({
-                      ...current,
-                      company: {
-                        ...current.company,
-                        phone: event.target.value,
-                      },
-                    }))
-                  }
-                  className={input}
-                />
-              </label>
+            </div>
+          )}
+          {section === "branding" && (
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-black">Identidad del sitio</h2>
+              <p className="mt-1 text-sm text-slate-500">Estos datos se muestran en el encabezado, footer y botón de WhatsApp.</p>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Nombre visible" value={settings.branding.displayName} onChange={(value) => setSettings((current) => ({ ...current, branding: { ...current.branding, displayName: value } }))} />
+                <Field label="Frase corta" value={settings.branding.tagline} onChange={(value) => setSettings((current) => ({ ...current, branding: { ...current.branding, tagline: value } }))} />
+              </div>
+              <div className="mt-5 flex items-center gap-4">
+                <img src={settings.branding.logoUrl} alt="Logo" className="h-20 w-20 rounded-2xl border object-contain" />
+                <label className="rounded-xl border border-dashed p-3 text-sm font-bold">{uploading === "brand" ? "Cargando..." : "Cambiar logo"}<input type="file" accept="image/*" className="hidden" onChange={file("brand")} /></label>
+              </div>
+            </div>
+          )}
+          {section === "home" && (
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-black">Botones de la portada</h2>
+              <p className="mt-1 text-sm text-slate-500">El título y descripción principales se toman de cada experiencia; aquí puedes cambiar los llamados a la acción.</p>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Botón principal" value={settings.home.reserveAdventure} onChange={(value) => setSettings((current) => ({ ...current, home: { ...current.home, reserveAdventure: value } }))} />
+                <Field label="Botón final" value={settings.home.reserveWhatsApp} onChange={(value) => setSettings((current) => ({ ...current, home: { ...current.home, reserveWhatsApp: value } }))} />
+              </div>
+            </div>
+          )}
+          {section === "about" && (
+            <div className="max-w-3xl">
+              <h2 className="text-2xl font-black">PÃ¡gina Nosotros</h2>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Etiqueta" value={settings.about.kicker} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, kicker: value } }))} />
+                <Field label="Título de valores" value={settings.about.valuesTitle} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, valuesTitle: value } }))} />
+                <TextField label="Título principal" value={settings.about.heroTitle} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, heroTitle: value } }))} />
+                <TextField label="Texto principal" value={settings.about.heroText} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, heroText: value } }))} />
+                <Field label="Misión" value={settings.about.missionTitle} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, missionTitle: value } }))} />
+                <TextField label="Texto de misión" value={settings.about.missionText} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, missionText: value } }))} />
+                <Field label="Visión" value={settings.about.visionTitle} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, visionTitle: value } }))} />
+                <TextField label="Texto de visión" value={settings.about.visionText} onChange={(value) => setSettings((current) => ({ ...current, about: { ...current.about, visionText: value } }))} />
+              </div>
+              <PairEditor label="Valores" firstLabel="Título" secondLabel="Descripción" values={settings.about.values.map((item) => ({ first: item.title, second: item.text }))} onChange={(values) => setSettings((current) => ({ ...current, about: { ...current.about, values: values.map((item) => ({ title: item.first, text: item.second })) } }))} />
+              <div className="mt-5 flex items-center gap-4"><img src={settings.about.heroImage} alt="Vista previa" className="h-20 w-32 rounded-xl object-cover" /><label className="rounded-xl border border-dashed p-3 text-sm font-bold">{uploading === "about" ? "Cargando..." : "Cambiar imagen"}<input type="file" accept="image/*" className="hidden" onChange={file("about")} /></label></div>
+            </div>
+          )}
+          {section === "faq" && (
+            <div className="max-w-3xl">
+              <h2 className="text-2xl font-black">Preguntas frecuentes</h2>
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <Field label="Etiqueta" value={settings.faq.kicker} onChange={(value) => setSettings((current) => ({ ...current, faq: { ...current.faq, kicker: value } }))} />
+                <Field label="Título" value={settings.faq.title} onChange={(value) => setSettings((current) => ({ ...current, faq: { ...current.faq, title: value } }))} />
+                <TextField label="Subtítulo" value={settings.faq.subtitle} onChange={(value) => setSettings((current) => ({ ...current, faq: { ...current.faq, subtitle: value } }))} />
+                <Field label="Título de contacto" value={settings.faq.contactTitle} onChange={(value) => setSettings((current) => ({ ...current, faq: { ...current.faq, contactTitle: value } }))} />
+                <TextField label="Texto de contacto" value={settings.faq.contactText} onChange={(value) => setSettings((current) => ({ ...current, faq: { ...current.faq, contactText: value } }))} />
+              </div>
+              <PairEditor label="Preguntas" firstLabel="Pregunta" secondLabel="Respuesta" values={settings.faq.items.map((item) => ({ first: item.question, second: item.answer }))} onChange={(values) => setSettings((current) => ({ ...current, faq: { ...current.faq, items: values.map((item) => ({ question: item.first, answer: item.second })) } }))} />
+            </div>
+          )}
+          {section === "legal" && (
+            <div className="max-w-3xl">
+              <h2 className="text-2xl font-black">Documentos legales</h2>
+              <p className="mt-1 text-sm text-slate-500">Edita el título, introducción y puntos de cada documento. Un punto por línea.</p>
+              <div className="mt-5 space-y-5">{Object.entries(settings.legalPages).map(([slug, page]) => <article key={slug} className="rounded-2xl border p-4"><p className="mb-3 text-xs font-black uppercase tracking-wider text-amber-700">{slug}</p><Field label="Título" value={page.title} onChange={(value) => setSettings((current) => ({ ...current, legalPages: { ...current.legalPages, [slug]: { ...current.legalPages[slug], title: value } } }))} /><TextField label="Introducción" value={page.intro} onChange={(value) => setSettings((current) => ({ ...current, legalPages: { ...current.legalPages, [slug]: { ...current.legalPages[slug], intro: value } } }))} /><EditableStringList label="Puntos" values={page.points} onChange={(points) => setSettings((current) => ({ ...current, legalPages: { ...current.legalPages, [slug]: { ...current.legalPages[slug], points } } }))} />{slug === "esnna-mincetur" ? <label className="mt-3 inline-block rounded-xl border border-dashed p-3 text-sm font-bold">{uploading === "protect" ? "Cargando..." : "Cambiar imagen protegeme"}<input type="file" accept="image/*" className="hidden" onChange={file("protect")} /></label> : null}</article>)}</div>
             </div>
           )}
           {section === "tours" && (
@@ -371,6 +472,50 @@ export function AdminPanel({
               </div>
             </>
           )}
+          {section === "categories" && (
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-black">Categorías de experiencias</h2>
+              <p className="mt-2 text-sm text-slate-500">
+                Crea las categorías que estarán disponibles al registrar o editar una experiencia.
+              </p>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <input
+                  value={newCategory}
+                  onChange={(event) => setNewCategory(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === "Enter") addCategory(); }}
+                  placeholder="Ej.: Cuatrimotos"
+                  className="w-full rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-amber-500"
+                />
+                <button onClick={addCategory} className="rounded-xl bg-ember px-5 py-3 text-sm font-black text-white">
+                  Crear categoría
+                </button>
+              </div>
+              <ul className="mt-6 divide-y rounded-2xl border border-slate-200">
+                {settings.categories.map((item) => {
+                  const inUse = settings.tourPackages.filter((tour) => tour.category === item).length;
+                  return (
+                    <li key={item} className="flex items-center justify-between gap-4 p-4">
+                      <div>
+                        <p className="font-bold">{item}</p>
+                        <p className="mt-1 text-xs text-slate-500">{inUse} experiencia{inUse === 1 ? "" : "s"}</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => renameCategory(item)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:border-amber-500 hover:text-amber-700">Editar</button>
+                        <button
+                          type="button"
+                          onClick={() => removeCategory(item)}
+                          disabled={inUse > 0}
+                          className="rounded-lg border border-red-200 px-3 py-2 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
           {section === "images" && (
             <div className="max-w-2xl">
               <ImageManager
@@ -406,6 +551,7 @@ export function AdminPanel({
           tour={tour}
           close={closeModal}
           update={updateTour}
+          categories={settings.categories}
           upload={file}
           uploading={uploading}
           save={async () => {
@@ -421,6 +567,7 @@ function TourModal({
   tour,
   close,
   update,
+  categories,
   upload,
   uploading,
   save,
@@ -431,6 +578,7 @@ function TourModal({
     key: keyof TourPackage,
     value: TourPackage[keyof TourPackage],
   ) => void;
+  categories: string[];
   upload: (
     target: "hero" | "gallery",
   ) => (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -466,11 +614,16 @@ function TourModal({
               value={tour.name}
               onChange={(value) => update("name", value)}
             />
-            <Field
-              label="Categoría"
-              value={tour.category}
-              onChange={(value) => update("category", value)}
-            />
+            <label className="text-sm font-bold">
+              Categoría
+              <select
+                value={tour.category}
+                onChange={(event) => update("category", event.target.value)}
+                className={input}
+              >
+                {categories.map((category) => <option key={category}>{category}</option>)}
+              </select>
+            </label>
             <Field
               label="Duración"
               value={tour.duration}
@@ -696,6 +849,16 @@ function TourModal({
   );
 }
 
+function EditableStringList({ label, values, onChange }: { label: string; values: string[]; onChange: (values: string[]) => void }) {
+  const update = (index: number, value: string) => onChange(values.map((item, position) => position === index ? value : item));
+  return <div className="mt-4"><p className="text-sm font-bold">{label}</p><div className="mt-2 space-y-2">{values.map((value, index) => <div className="flex gap-2" key={`${index}-${value}`}><input className={input} value={value} onChange={(event) => update(index, event.target.value)} /><button type="button" onClick={() => onChange(values.filter((_, position) => position !== index))} className="mt-1 rounded-xl border border-red-200 px-3 text-sm font-bold text-red-700">Quitar</button></div>)}</div><button type="button" onClick={() => onChange([...values, ""])} className="mt-3 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">+ Agregar</button></div>;
+}
+
+function PairEditor({ label, firstLabel, secondLabel, values, onChange }: { label: string; firstLabel: string; secondLabel: string; values: Array<{ first: string; second: string }>; onChange: (values: Array<{ first: string; second: string }>) => void }) {
+  const update = (index: number, key: "first" | "second", value: string) => onChange(values.map((item, position) => position === index ? { ...item, [key]: value } : item));
+  return <div className="mt-5"><p className="text-sm font-bold">{label}</p><div className="mt-2 space-y-3">{values.map((item, index) => <div className="grid gap-2 rounded-xl border border-slate-200 p-3 md:grid-cols-[1fr_1.5fr_auto]" key={index}><input aria-label={firstLabel} className="rounded-xl border border-slate-200 p-3 text-sm" value={item.first} onChange={(event) => update(index, "first", event.target.value)} placeholder={firstLabel} /><input aria-label={secondLabel} className="rounded-xl border border-slate-200 p-3 text-sm" value={item.second} onChange={(event) => update(index, "second", event.target.value)} placeholder={secondLabel} /><button type="button" onClick={() => onChange(values.filter((_, position) => position !== index))} className="rounded-xl border border-red-200 px-3 text-sm font-bold text-red-700">Quitar</button></div>)}</div><button type="button" onClick={() => onChange([...values, { first: "", second: "" }])} className="mt-3 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">+ Agregar</button></div>;
+}
+
 function Field({
   label,
   value,
@@ -736,6 +899,7 @@ function TextField({
       <textarea
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => event.stopPropagation()}
         className={area}
       />
     </label>

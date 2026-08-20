@@ -58,20 +58,14 @@
         { "label": "Gallery", "href": "/#galeria" },
         { "label": "Contact", "href": "/#contacto" },
         { "label": "Rates", "href": "/#experiencias" },
-        { "label": "FAQ", "href": "/faq" },
-        { "label": "Complaints Book", "href": "/legal/libro-reclamaciones" }
+        { "label": "FAQ", "href": "/faq" }
       ]
     },
     "legal": {
       "title": "Legal and safety",
-      "notice": "We publish information related to personal data protection, commercial conditions, ESNNA prevention and traveler safety.",
       "items": [
-        { "label": "Privacy Policy", "href": "/legal/politica-privacidad" },
-        { "label": "Personal Data Protection Policy", "href": "/legal/proteccion-datos-personales" },
+        { "label": "Policies and terms", "href": "/legal/politicas" },
         { "label": "Terms and Conditions", "href": "/legal/terminos-condiciones" },
-        { "label": "Cookie Policy", "href": "/legal/politica-cookies" },
-        { "label": "Payment Methods", "href": "/legal/medios-pago" },
-        { "label": "Cancellation Policy", "href": "/legal/politica-cancelacion" },
         { "label": "Complaints Book", "href": "/legal/libro-reclamaciones" },
         { "label": "ESNNA/MINCETUR Information", "href": "/legal/esnna-mincetur" }
       ]
@@ -88,8 +82,7 @@
     },
     "bottom": {
       "rights": "All rights reserved.",
-      "privacy": "Privacy",
-      "terms": "Terms",
+        "policies": "Policies and terms",
       "developedBy": "Developed by TuPaginaWeb.pe"
     }
   }

@@ -11,13 +11,12 @@ import {
   MessageCircle,
   Music2,
   Phone,
-  ShieldCheck,
   X
 } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useState, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { useSiteSettings } from "./SiteSettingsProvider";
 
@@ -29,10 +28,10 @@ type LinkItem = {
 export function Footer() {
   const t = useTranslations("footer");
   const year = new Date().getFullYear();
-  const [protectOpen, setProtectOpen] = useState(false);
-  const { company } = useSiteSettings();
+  const { company, branding, legalPages } = useSiteSettings();
   const quickLinks = t.raw("quickLinks.items") as LinkItem[];
   const legalLinks = t.raw("legal.items") as LinkItem[];
+  const [protectOpen, setProtectOpen] = useState(false);
 
   return (
     <footer className="expedition-footer">
@@ -42,10 +41,10 @@ export function Footer() {
           <section className="footer-panel footer-company">
             <div className="flex items-center gap-4">
               <span className="relative h-14 w-14 shrink-0">
-                <Image src="/logo.png" alt={company.name} fill sizes="56px" className="object-contain" />
+                <Image src={branding.logoUrl} alt={branding.displayName} fill sizes="56px" className="object-contain" />
               </span>
               <div>
-                <p className="text-lg font-black uppercase tracking-[.12em] text-white">{company.name}</p>
+                <p className="text-lg font-black uppercase tracking-[.12em] text-white">{branding.displayName}</p>
                 <p className="mt-1 text-sm text-solar">{t("company.kicker")}</p>
               </div>
             </div>
@@ -69,19 +68,13 @@ export function Footer() {
 
           <FooterAccordion title={t("legal.title")} defaultOpen={false}>
             <FooterLinks items={legalLinks} icon="legal" onOpenProtect={() => setProtectOpen(true)} />
-            <div className="mt-6 rounded-2xl border border-solar/20 bg-solar/[.06] p-4">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-solar/15 text-solar">
-                <ShieldCheck size={20} />
-              </div>
-              <p className="text-sm leading-6 text-white/72">{t("legal.notice")}</p>
-            </div>
           </FooterAccordion>
 
           <FooterAccordion title={t("contact.title")} defaultOpen>
             <ul className="space-y-4 text-sm text-white/70">
               <ContactItem icon={<MapPin size={18} />} label={t("contact.address")} value={company.address} />
               <ContactItem icon={<Phone size={18} />} label={t("contact.phone")} value={company.phone} href={`tel:${company.phone.replace(/\s/g, "")}`} />
-              <ContactItem icon={<MessageCircle size={18} />} label="WhatsApp" value={company.phone} href={company.socialLinks.whatsapp} external />
+              <ContactItem icon={<MessageCircle size={18} />} label="WhatsApp" value={company.whatsapp} href={company.socialLinks.whatsapp} external />
               <ContactItem icon={<Mail size={18} />} label={t("contact.email")} value={company.email} href={`mailto:${company.email}`} />
               <ContactItem icon={<Clock size={18} />} label={t("contact.schedule")} value={company.schedule} />
               <ContactItem icon={<MapPin size={18} />} label={t("contact.location")} value={company.location} />
@@ -102,23 +95,43 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/54 md:flex-row md:items-center md:justify-between">
           <p>© {year} {company.name}. {t("bottom.rights")}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/legal/politica-privacidad" className="transition hover:text-solar">{t("bottom.privacy")}</Link>
-            <Link href="/legal/terminos-condiciones" className="transition hover:text-solar">{t("bottom.terms")}</Link>
+            <Link href="/legal/politicas" className="transition hover:text-solar">{t("bottom.policies")}</Link>
             <span>{t("bottom.developedBy")}</span>
           </div>
         </div>
       </div>
-      {protectOpen && typeof document !== "undefined" ? createPortal(
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Información ESNNA/MINCETUR" onMouseDown={(event) => { if (event.target === event.currentTarget) setProtectOpen(false); }}>
-          <div className="relative flex max-h-[92vh] max-w-[95vw] items-center justify-center rounded-3xl bg-white p-2 shadow-2xl">
-            <button type="button" onClick={() => setProtectOpen(false)} aria-label="Cerrar" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black text-white shadow-lg">
-              <X size={20} />
-            </button>
-            <Image src="/protegeme.png" alt="Información ESNNA/MINCETUR" width={1054} height={1492} className="max-h-[90vh] w-auto max-w-full rounded-2xl object-contain" />
-          </div>
-        </div>,
-        document.body
-      ) : null}
+      {protectOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[100] grid place-items-center bg-black/80 p-4 backdrop-blur-sm"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Información ESNNA/MINCETUR"
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) setProtectOpen(false);
+              }}
+            >
+              <div className="relative flex max-h-[92vh] max-w-[95vw] items-center justify-center rounded-3xl bg-white p-2 shadow-2xl">
+                <button
+                  type="button"
+                  onClick={() => setProtectOpen(false)}
+                  aria-label="Cerrar"
+                  className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black text-white shadow-lg transition hover:bg-black/75"
+                >
+                  <X size={20} />
+                </button>
+                <Image
+                  src={legalPages["esnna-mincetur"]?.image || "/protegeme.png"}
+                  alt="Información ESNNA/MINCETUR"
+                  width={1054}
+                  height={1492}
+                  className="max-h-[90vh] w-auto max-w-full rounded-2xl object-contain"
+                />
+              </div>
+            </div>,
+            document.body
+          )
+        : null}
     </footer>
   );
 }

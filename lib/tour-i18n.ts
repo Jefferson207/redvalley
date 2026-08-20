@@ -31,13 +31,15 @@ const categories: Record<string, Record<Locale, string>> = {
   "Camino Inca": { es: "Camino Inca", en: "Inca Trail", pt: "Trilha Inca" },
 };
 
+export const localizeCategory = (category: string, locale: Locale) => categories[category]?.[locale] ?? category;
+
 const duration = (value: string, locale: Locale) => locale === "en" ? value.replace(" día", " day").replace(" días", " days") : locale === "pt" ? value.replace(" día", " dia").replace(" días", " dias") : value;
 
 export function localizeTour(tour: TourPackage, locale: Locale): TourPackage {
   if (locale === "es") return tour;
   const isEnglish = locale === "en";
   const name = names[tour.slug]?.[locale] ?? tour.name;
-  const category = categories[tour.category]?.[locale] ?? tour.category;
+  const category = localizeCategory(tour.category, locale);
   const confirmed = isEnglish ? "To be confirmed" : "A confirmar";
   const serviceNote = isEnglish ? "Services to be confirmed when booking" : "Serviços a confirmar na reserva";
   return {

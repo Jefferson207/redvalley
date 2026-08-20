@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, Clock, Gauge, MapPin, MessageCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Gauge, MapPin, MessageCircle, XCircle } from "lucide-react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import type { TourPackage } from "@/data/packages";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { NavBar } from "./NavBar";
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { ReservationPanel } from "./ReservationPanel";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
@@ -130,29 +132,23 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
     <>
       <SmoothScroll />
       <NavBar />
-      <main>
-        <section className="relative min-h-screen overflow-hidden">
+      <main className="package-page">
+        <section className="package-hero relative min-h-screen overflow-hidden">
           <Image src={pkg.heroImage} alt={pkg.name} fill priority sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/56 to-black/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent" />
-          <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-end px-5 pb-20 pt-44 md:pb-24 md:pt-48">
-            <div className="max-w-4xl">
-              <div className="mb-8 flex flex-wrap items-center gap-4">
-                <Link href="/#experiencias" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold backdrop-blur">
-                  <ArrowLeft size={17} />
-                  {c.back}
-                </Link>
-                <p className="inline-flex rounded-full bg-solar px-4 py-2 text-sm font-black uppercase tracking-[.18em] text-black">{pkg.category}</p>
-              </div>
-              <h1 className="cinema-title break-words text-4xl md:text-5xl xl:text-6xl">{pkg.name}</h1>
-              <p className="mt-6 max-w-2xl text-xl leading-8 text-white/78">{pkg.tagline}</p>
-              <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-4">
+          <div className="package-hero-overlay absolute inset-0" />
+          <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center justify-center px-5 pb-20 pt-32 text-center md:pb-24 md:pt-40">
+            <div className="package-hero-copy max-w-4xl">
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .45 }} className="inline-flex rounded-full bg-solar px-4 py-2 text-xs font-black uppercase tracking-[.18em] text-black md:text-sm">{pkg.category}</motion.p>
+              <motion.h1 initial={{ opacity: 0, y: 32, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: .75, delay: .1, ease: [0.22, 1, 0.36, 1] }} className="cinema-title mt-6 break-words text-3xl md:text-4xl xl:text-5xl">{pkg.name}</motion.h1>
+              <motion.span initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ duration: .55, delay: .58, ease: "easeOut" }} className="package-title-line" />
+              <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55, delay: .42 }} className="mx-auto mt-5 max-w-2xl text-base leading-7 text-white/80 md:text-lg">{pkg.tagline}</motion.p>
+              <div className="package-metrics mx-auto mt-7 max-w-3xl">
                 <Metric icon={<Clock />} label={c.duration} value={pkg.duration} />
                 <Metric icon={<Gauge />} label={c.difficulty} value={pkg.difficulty} />
                 <Metric icon={<MapPin />} label={c.departure} value={pkg.departureTime} />
                 <Metric icon={<MessageCircle />} label={c.from} value={pkg.price ? `${pkg.currency} ${pkg.promoPrice ?? pkg.price}` : "Consultar precio"} />
               </div>
-              <button className="magnetic pulse-reserve mt-8 rounded-full bg-ember px-8 py-5 font-black text-white" type="button" onClick={() => setReserveOpen(true)}>
+              <button className="package-reserve mt-7" type="button" onClick={() => setReserveOpen(true)}>
                 {c.reservePackage}
               </button>
             </div>
@@ -163,7 +159,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
           <div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[.8fr_1.2fr]">
             <Reveal>
               <p className="text-sm font-black uppercase tracking-[.22em] text-skyglass">{c.experience}</p>
-              <h2 className="cinema-title mt-3 text-3xl md:text-5xl">{c.detailsTitle}</h2>
+              <h2 className="cinema-title mt-3 text-3xl md:text-4xl">{c.detailsTitle}</h2>
               <p className="mt-6 text-lg leading-8 text-white/68">{pkg.fullDescription}</p>
             </Reveal>
             <Reveal className="grid gap-4 md:grid-cols-2">
@@ -188,7 +184,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
           <div className="mx-auto max-w-7xl px-5">
             <Reveal>
               <p className="text-sm font-black uppercase tracking-[.22em] text-ember">{c.itinerary}</p>
-              <h2 className="cinema-title mt-3 text-3xl md:text-5xl">{c.itineraryTitle}</h2>
+              <h2 className="cinema-title mt-3 text-3xl md:text-4xl">{c.itineraryTitle}</h2>
             </Reveal>
             <div className="mt-10 grid gap-4">
               {pkg.itinerary.map((stage, index) => (
@@ -209,7 +205,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
         <section className="py-24">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 lg:grid-cols-2">
             <Reveal>
-              <h2 className="cinema-title text-3xl md:text-5xl">{c.includes}</h2>
+              <h2 className="cinema-title text-3xl md:text-4xl">{c.includes}</h2>
               <div className="mt-6 space-y-3">
                 {pkg.included.map((item) => (
                   <p className="flex items-center gap-3 rounded-2xl bg-emerald-500/10 p-4 text-white/82" key={item}>
@@ -220,7 +216,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
               </div>
             </Reveal>
             <Reveal delay={.1}>
-              <h2 className="cinema-title text-3xl md:text-5xl">{c.notIncludes}</h2>
+              <h2 className="cinema-title text-3xl md:text-4xl">{c.notIncludes}</h2>
               <div className="mt-6 space-y-3">
                 {pkg.notIncluded.map((item) => (
                   <p className="flex items-center gap-3 rounded-2xl bg-ember/10 p-4 text-white/82" key={item}>
@@ -237,7 +233,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
           <div className="mx-auto max-w-7xl px-5">
             <Reveal>
               <p className="text-sm font-black uppercase tracking-[.22em] text-solar">{c.packageGallery}</p>
-              <h2 className="cinema-title mt-3 text-3xl md:text-5xl">{c.galleryTitle}</h2>
+              <h2 className="cinema-title mt-3 text-3xl md:text-4xl">{c.galleryTitle}</h2>
             </Reveal>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {pkg.gallery.map((src, index) => (
@@ -254,7 +250,7 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
         <section className="py-24">
           <div className="mx-auto max-w-7xl px-5">
             <Reveal>
-              <h2 className="cinema-title text-3xl md:text-5xl">{c.recommendations}</h2>
+              <h2 className="cinema-title text-3xl md:text-4xl">{c.recommendations}</h2>
             </Reveal>
             <div className="mt-6 flex flex-wrap gap-3">
               {pkg.recommendations.map((item) => (
@@ -269,9 +265,9 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
             <Reveal className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
                 <p className="text-sm font-black uppercase tracking-[.22em] text-skyglass">{c.relatedKicker}</p>
-                <h2 className="cinema-title mt-3 text-3xl md:text-5xl">{c.relatedTitle}</h2>
+                <h2 className="cinema-title mt-3 text-3xl md:text-4xl">{c.relatedTitle}</h2>
               </div>
-              <button className="magnetic hidden rounded-full bg-ember px-7 py-4 font-black md:inline-flex" onClick={() => setReserveOpen(true)} type="button">
+              <button className="magnetic hidden rounded-full bg-ember px-7 py-4 font-black text-white md:inline-flex" onClick={() => setReserveOpen(true)} type="button">
                 {c.reservePackage}
               </button>
             </Reveal>
@@ -291,6 +287,8 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
         </section>
       </main>
 
+      <FloatingWhatsApp />
+
       <button className="fixed bottom-4 left-4 right-4 z-40 rounded-2xl bg-ember px-5 py-4 font-black text-white shadow-glow md:hidden" type="button" onClick={() => setReserveOpen(true)}>
         {c.reserveNow}
       </button>
@@ -302,10 +300,12 @@ export function PackageDetail({ pkg: sourcePkg, locale }: { pkg: TourPackage; lo
 
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="glass rounded-3xl p-4">
-      <div className="text-solar">{icon}</div>
-      <p className="mt-3 text-xs uppercase tracking-[.18em] text-white/42">{label}</p>
-      <p className="mt-1 font-black">{value}</p>
+    <div className="package-metric text-center">
+      <div className="package-metric-heading">
+        <span className="package-metric-icon">{icon}</span>
+        <p>{label}</p>
+      </div>
+      <p className="package-metric-value">{value}</p>
     </div>
   );
 }

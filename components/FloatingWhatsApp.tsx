@@ -7,7 +7,7 @@ import { useSiteSettings } from "./SiteSettingsProvider";
 
 export function FloatingWhatsApp() {
   const t = useTranslations("floatingWhatsapp");
-  const { company } = useSiteSettings();
+  const { company, branding } = useSiteSettings();
 
   return (
     <a
@@ -19,10 +19,10 @@ export function FloatingWhatsApp() {
     >
       <span className="floating-whatsapp-card">
         <span className="floating-whatsapp-avatar">
-          <Image src="/logo.png" alt="" fill sizes="52px" className="object-contain" />
+          <Image src={branding.logoUrl} alt="" fill sizes="52px" className="object-contain" />
         </span>
         <span>
-          <span className="block text-sm font-black text-ember">{company.name}</span>
+          <span className="block text-sm font-black text-ember">{branding.displayName}</span>
           <span className="block text-lg font-black leading-tight text-white">{t("message")}</span>
         </span>
       </span>

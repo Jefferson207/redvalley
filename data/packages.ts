@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import { Bike, Mountain, Route, ShieldCheck, Sparkles, Users } from "lucide-react";
 
-export type PackageCategory = "Tours de 1 día" | "Cusco – Machu Picchu" | "Camino Inca";
+// Las categorías se administran desde el panel, por lo que deben aceptar valores nuevos.
+export type PackageCategory = string;
 
 export type TourPackage = {
   slug: string;

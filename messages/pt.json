@@ -58,20 +58,14 @@
         { "label": "Galeria", "href": "/#galeria" },
         { "label": "Contato", "href": "/#contacto" },
         { "label": "Tabela de precos", "href": "/#experiencias" },
-        { "label": "Perguntas frequentes", "href": "/faq" },
-        { "label": "Livro de Reclamacoes", "href": "/legal/libro-reclamaciones" }
+        { "label": "Perguntas frequentes", "href": "/faq" }
       ]
     },
     "legal": {
       "title": "Legal e seguranca",
-      "notice": "Publicamos informacoes relacionadas a protecao de dados pessoais, condicoes comerciais, prevencao ESNNA e seguranca do viajante.",
       "items": [
-        { "label": "Politica de Privacidade", "href": "/legal/politica-privacidad" },
-        { "label": "Politica de Protecao de Dados Pessoais", "href": "/legal/proteccion-datos-personales" },
+        { "label": "Politicas e condicoes", "href": "/legal/politicas" },
         { "label": "Termos e Condicoes", "href": "/legal/terminos-condiciones" },
-        { "label": "Politica de Cookies", "href": "/legal/politica-cookies" },
-        { "label": "Meios de Pagamento", "href": "/legal/medios-pago" },
-        { "label": "Politica de cancelamento", "href": "/legal/politica-cancelacion" },
         { "label": "Livro de Reclamacoes", "href": "/legal/libro-reclamaciones" },
         { "label": "Informacao ESNNA/MINCETUR", "href": "/legal/esnna-mincetur" }
       ]
@@ -88,8 +82,7 @@
     },
     "bottom": {
       "rights": "Todos os direitos reservados.",
-      "privacy": "Privacidade",
-      "terms": "Termos",
+        "policies": "Politicas e condicoes",
       "developedBy": "Desenvolvido por TuPaginaWeb.pe"
     }
   }

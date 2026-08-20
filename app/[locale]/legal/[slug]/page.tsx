@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
+import { ComplaintsForm } from "@/components/ComplaintsForm";
 import { NavBar } from "@/components/NavBar";
 import { company } from "@/data/company";
 import type { Locale } from "@/i18n/routing";
+import { getSiteSettings } from "@/lib/site-settings";
 
 const legalSlugs = [
+  "politicas",
   "politica-privacidad",
   "proteccion-datos-personales",
   "terminos-condiciones",
@@ -19,6 +22,11 @@ type LegalSlug = (typeof legalSlugs)[number];
 
 const legalCopy: Record<Locale, Record<LegalSlug, { title: string; intro: string; points: string[] }>> = {
   es: {
+    "politicas": {
+      title: "Políticas y condiciones",
+      intro: "Información reunida en un solo lugar sobre privacidad, reservas, pagos, cancelaciones, cookies y atención al viajero.",
+      points: ["Privacidad y datos personales: se usan únicamente para gestionar reservas, consultas y atención al viajero.", "Términos, reservas, pagos y cancelaciones: están sujetos a disponibilidad y a la confirmación previa del equipo comercial.", "Cookies: el sitio puede usar tecnologías técnicas y analíticas para funcionar y mejorar la experiencia.", "Libro de Reclamaciones y seguridad: los canales y requisitos oficiales se comunicarán con los datos legales confirmados de la empresa."]
+    },
     "politica-privacidad": {
       title: "Política de Privacidad",
       intro: "Contenido provisional pendiente de validacion legal por el cliente.",
@@ -61,6 +69,11 @@ const legalCopy: Record<Locale, Record<LegalSlug, { title: string; intro: string
     }
   },
   en: {
+    "politicas": {
+      title: "Policies and terms",
+      intro: "Information collected in one place about privacy, bookings, payments, cancellations, cookies and traveler support.",
+      points: ["Privacy and personal data: used only to manage bookings, enquiries and traveler support.", "Terms, bookings, payments and cancellations: subject to availability and prior confirmation from the commercial team.", "Cookies: the site may use technical and analytics technologies to operate and improve the experience.", "Complaints Book and safety: official channels and requirements will be communicated with the company’s confirmed legal details."]
+    },
     "politica-privacidad": {
       title: "Privacy Policy",
       intro: "Temporary content pending legal validation by the client.",
@@ -103,6 +116,11 @@ const legalCopy: Record<Locale, Record<LegalSlug, { title: string; intro: string
     }
   },
   pt: {
+    "politicas": {
+      title: "Politicas e condicoes",
+      intro: "Informacoes reunidas em um unico lugar sobre privacidade, reservas, pagamentos, cancelamentos, cookies e atendimento ao viajante.",
+      points: ["Privacidade e dados pessoais: usados somente para gerenciar reservas, consultas e atendimento ao viajante.", "Termos, reservas, pagamentos e cancelamentos: sujeitos a disponibilidade e confirmacao previa da equipe comercial.", "Cookies: o site pode usar tecnologias tecnicas e analiticas para funcionar e melhorar a experiencia.", "Livro de Reclamacoes e seguranca: os canais e requisitos oficiais serao comunicados com os dados legais confirmados da empresa."]
+    },
     "politica-privacidad": {
       title: "Politica de Privacidade",
       intro: "Conteudo temporario pendente de validacao legal pelo cliente.",
@@ -162,7 +180,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 export default async function LegalPage({ params }: { params: Promise<{ locale: Locale; slug: LegalSlug }> }) {
   const { locale, slug } = await params;
-  const page = legalCopy[locale]?.[slug];
+  const settings = await getSiteSettings();
+  const page = settings.legalPages[slug] ?? legalCopy[locale]?.[slug];
   if (!page) notFound();
 
   return (
@@ -180,6 +199,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
               </li>
             ))}
           </ul>
+          {slug === "libro-reclamaciones" ? <ComplaintsForm /> : null}
         </section>
       </main>
       <Footer />

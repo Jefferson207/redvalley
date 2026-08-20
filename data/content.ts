@@ -39,7 +39,7 @@ type HomeCopy = {
 export const homeCopy: Record<Locale, HomeCopy> = {
   es: {
     heroKicker: "Expedición digital / Cusco",
-    heroTitle: "No vengas solo a conocer la montaña. Ven a conquistar el camino.",
+    heroTitle: "Conquista el camino.",
     heroText: "Vive una aventura en cuatrimoto hacia uno de los paisajes más impresionantes del Cusco.",
     reserveAdventure: "Reservar mi aventura",
     discover: "Descubrir la experiencia",
@@ -93,7 +93,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
   },
   en: {
     heroKicker: "Digital expedition / Cusco",
-    heroTitle: "Do not just visit the mountain. Come conquer the road.",
+    heroTitle: "Conquer the road.",
     heroText: "Ride an ATV toward one of Cusco's most unforgettable landscapes.",
     reserveAdventure: "Book my adventure",
     discover: "Discover the experience",
@@ -147,7 +147,7 @@ export const homeCopy: Record<Locale, HomeCopy> = {
   },
   pt: {
     heroKicker: "Expedicao digital / Cusco",
-    heroTitle: "Nao venha apenas conhecer a montanha. Venha conquistar o caminho.",
+    heroTitle: "Conquiste o caminho.",
     heroText: "Viva uma aventura de quadriciclo rumo a uma das paisagens mais impressionantes de Cusco.",
     reserveAdventure: "Reservar minha aventura",
     discover: "Descobrir a experiencia",

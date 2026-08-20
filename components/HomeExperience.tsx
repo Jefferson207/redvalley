@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Bike, ChevronDown, ClipboardCheck, Clock, Gauge, MapPin, MapPinned, MessageCircle, MoveRight, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Bike, ClipboardCheck, Clock, Gauge, MapPin, MapPinned, MessageCircle, MoveRight, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { homeCopy } from "@/data/content";
@@ -15,24 +15,25 @@ import { ReservationPanel } from "./ReservationPanel";
 import { Reveal } from "./Reveal";
 import { SmoothScroll } from "./SmoothScroll";
 import { useSiteSettings } from "./SiteSettingsProvider";
-import { localizeTours } from "@/lib/tour-i18n";
+import { localizeCategory, localizeTours } from "@/lib/tour-i18n";
 
 export function HomeExperience({ locale }: { locale: Locale }) {
   const [selected, setSelected] = useState<TourPackage | null>(null);
   const [category, setCategory] = useState("all");
   const [heroSlide, setHeroSlide] = useState(0);
   const copy = homeCopy[locale];
-  const { tourPackages: configuredTours, carouselImages, galleryImages } = useSiteSettings();
+  const { tourPackages: configuredTours, categories: configuredCategories, galleryImages, home } = useSiteSettings();
   const tourPackages = useMemo(() => localizeTours(configuredTours, locale), [configuredTours, locale]);
   const allLabel = locale === "en" ? "All" : locale === "pt" ? "Todos" : "Todos";
-  const categories = useMemo(() => ["all", ...Array.from(new Set(tourPackages.map((pkg) => pkg.category)))], [tourPackages]);
+  const categories = useMemo(() => ["all", ...Array.from(new Set([...tourPackages.map((pkg) => pkg.category), ...configuredCategories.map((item) => localizeCategory(item, locale))]))], [configuredCategories, locale, tourPackages]);
   const routeStepIcons = [MapPinned, ClipboardCheck, ShieldCheck, Bike];
-  const heroSlides = useMemo(() => tourPackages.map((pkg, index) => ({
-    image: carouselImages[index % carouselImages.length] ?? pkg.heroImage,
+  const heroSlides = useMemo(() => tourPackages.map((pkg) => ({
+    image: pkg.heroImage,
     title: pkg.name,
     category: pkg.category,
-    text: pkg.tagline
-  })), [carouselImages, tourPackages]);
+    text: pkg.shortDescription
+  })), [tourPackages]);
+  const activeHeroSlide = heroSlides[heroSlide];
 
   const filtered = useMemo(
     () =>
@@ -43,6 +44,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   );
 
   useEffect(() => {
+    if (!heroSlides.length) return;
     const timer = window.setInterval(() => {
       setHeroSlide((current) => (current + 1) % heroSlides.length);
     }, 4200);
@@ -54,64 +56,37 @@ export function HomeExperience({ locale }: { locale: Locale }) {
       <SmoothScroll />
       <NavBar />
       <main className="expedition-flow">
-        <section id="inicio" className="hero-section relative min-h-screen overflow-hidden">
-          <Image src="/pexels-danieltello-4166363.jpg" alt="Paisaje de aventura en Cusco" fill priority sizes="100vw" className="hero-cover object-cover" />
+        <section id="inicio" className="hero-section relative min-h-[100svh] overflow-hidden">
+          {activeHeroSlide ? (
+            <Image key={activeHeroSlide.image} src={activeHeroSlide.image} alt={activeHeroSlide.title} fill priority sizes="100vw" className="hero-cover object-cover" />
+          ) : null}
           <div className="hero-aurora" aria-hidden="true" />
+          <div className="hero-smoke-bridge" aria-hidden="true" />
           <div className="floating-field" aria-hidden="true">
             <span className="float-speck speck-a" />
             <span className="float-speck speck-b" />
             <span className="float-speck speck-c" />
+            <span className="float-speck speck-d" />
+            <span className="float-speck speck-e" />
+            <span className="float-speck speck-f" />
+            <span className="float-speck speck-g" />
             <span className="float-line line-a" />
           </div>
-          <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-5 pb-24 pt-32 lg:grid-cols-[1fr_430px] lg:pb-0 xl:grid-cols-[1fr_500px]">
-            <div className="max-w-3xl">
-              <motion.p initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} className="mb-5 inline-flex rounded-full border border-solar/35 bg-black/35 px-4 py-2 text-sm font-black uppercase tracking-[.22em] text-solar backdrop-blur">
-                {copy.heroKicker}
-              </motion.p>
-              <motion.h1 initial={{ opacity: 0, y: 38 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1, duration: .8 }} className="cinema-title max-w-4xl text-3xl text-white sm:text-4xl md:text-6xl">
-                <TypewriterTitle text={copy.heroTitle} />
+          <div className="relative z-10 mx-auto flex min-h-[100svh] w-full max-w-7xl items-center px-5 pb-28 pt-28 lg:pb-32">
+            <div className="max-w-2xl">
+              <motion.h1 initial={{ opacity: 0, y: 38 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1, duration: .8 }} className="cinema-title max-w-2xl text-3xl text-white sm:text-4xl md:text-5xl">
+                <TypewriterTitle text={activeHeroSlide?.title ?? copy.heroTitle} />
               </motion.h1>
-              <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .2, duration: .75 }} className="mt-6 max-w-2xl text-lg leading-8 text-white/80 md:text-xl">
-                {copy.heroText}
+              <motion.p key={activeHeroSlide?.title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .35, duration: .55 }} className="mt-5 max-w-xl text-base leading-7 text-white/76 md:text-lg">
+                {activeHeroSlide?.text ?? copy.heroText}
               </motion.p>
-              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32 }} className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .32 }} className="absolute bottom-10 left-5 sm:bottom-12">
                 <Link href="/#experiencias" className="magnetic pulse-reserve inline-flex items-center justify-center gap-2 rounded-full bg-ember px-7 py-4 font-black text-white">
-                  {copy.reserveAdventure} <MessageCircle size={20} />
-                </Link>
-                <Link href="/#recorrido" className="magnetic inline-flex items-center justify-center gap-2 rounded-full border border-white/18 bg-white/10 px-7 py-4 font-bold text-white backdrop-blur">
-                  {copy.discover} <ChevronDown size={20} />
+                  {home.reserveAdventure || copy.reserveAdventure} <MessageCircle size={20} />
                 </Link>
               </motion.div>
             </div>
 
-            <motion.div initial={{ opacity: 0, x: 34 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .22, duration: .7 }} className="hero-carousel">
-              <div className="relative h-full min-h-[430px] overflow-hidden rounded-[2rem] border border-white/12 bg-black shadow-2xl">
-                {heroSlides.map((slide, index) => (
-                  <div key={slide.title} className={`absolute inset-0 transition duration-700 ${heroSlide === index ? "opacity-100" : "opacity-0"}`}>
-                    <Image src={slide.image} alt={slide.title} fill priority={index === 0} sizes="(min-width: 1280px) 500px, (min-width: 1024px) 430px, 100vw" className="object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/22 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 p-6">
-                      <span className="inline-flex rounded-full border border-solar/25 bg-black/42 px-3 py-1 text-xs font-black uppercase tracking-[.16em] text-solar backdrop-blur">
-                        {slide.category}
-                      </span>
-                      <h2 className="mt-4 text-2xl font-black leading-tight text-white">{slide.title}</h2>
-                      <p className="mt-3 text-sm leading-6 text-white/72">{slide.text}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 flex items-center justify-between gap-4">
-                <div className="flex gap-2">
-                  {heroSlides.map((slide, index) => (
-                    <button key={slide.title} type="button" onClick={() => setHeroSlide(index)} aria-label={`Ver imagen ${index + 1}`} className={`h-2.5 rounded-full transition ${heroSlide === index ? "w-8 bg-solar" : "w-2.5 bg-white/28 hover:bg-white/50"}`} />
-                  ))}
-                </div>
-                <Link href="/#experiencias" className="inline-flex items-center gap-2 text-sm font-black text-white/74 transition hover:text-solar">
-                  {copy.experiencesKicker}
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-            </motion.div>
           </div>
         </section>
 
@@ -262,7 +237,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
               <p className="text-sm font-black uppercase tracking-[.22em] text-solar">{copy.finalKicker}</p>
               <h2 className="cinema-title mt-4 text-3xl text-white md:text-6xl">{copy.finalTitle}</h2>
               <button className="magnetic pulse-reserve mt-9 inline-flex cursor-pointer items-center gap-3 rounded-full bg-emerald-500 px-8 py-5 font-black text-black" type="button" onPointerDown={(event) => { event.preventDefault(); setSelected(tourPackages[0]); }}>
-                {copy.reserveWhatsApp} <ArrowRight size={22} />
+                {home.reserveWhatsApp || copy.reserveWhatsApp} <ArrowRight size={22} />
               </button>
             </Reveal>
           </div>
