@@ -65,7 +65,7 @@ export function NavBar() {
               <button
                 type="button"
                 onClick={() => setOpenCategory((current) => current === category ? null : category)}
-                className="nav-menu-text flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm text-white transition hover:bg-white/10"
+                className="nav-menu-text nav-category-text flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-lg font-bold text-white transition hover:bg-white/10"
                 aria-expanded={openCategory === category}
               >
                 {label} <ChevronDown size={14} className={`transition ${openCategory === category ? "rotate-180" : ""}`} />
