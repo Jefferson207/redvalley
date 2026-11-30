@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { isValidSession, sessionCookieName } from "@/lib/admin-auth";
-import { getSiteSettings, saveSiteSettings, type SiteSettings } from "@/lib/site-settings";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { readSiteSettings, saveSiteSettings, SITE_SETTINGS_TAG, type SiteSettings } from "@/lib/site-settings";
 
 async function authorized() {
   return isValidSession((await cookies()).get(sessionCookieName())?.value);
@@ -9,7 +10,7 @@ async function authorized() {
 
 export async function GET() {
   if (!(await authorized())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  return NextResponse.json(await getSiteSettings());
+  return NextResponse.json(await readSiteSettings());
 }
 
 export async function PUT(request: Request) {
@@ -19,5 +20,8 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "La configuración no es válida." }, { status: 400 });
   }
   await saveSiteSettings(settings);
+  // La web pública muestra el cambio al instante.
+  revalidateTag(SITE_SETTINGS_TAG);
+  revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { ComplaintsForm } from "@/components/ComplaintsForm";
@@ -170,6 +171,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale; slug: LegalSlug }> }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const page = legalCopy[locale]?.[slug];
   if (!page) return {};
   return {

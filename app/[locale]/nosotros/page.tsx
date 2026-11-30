@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { Eye, ShieldCheck, Target } from "lucide-react";
 import Image from "next/image";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 }
 
 export default async function AboutPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  await params;
+  const { locale } = await params;
+  setRequestLocale(locale);
   const { about } = await getSiteSettings();
 
   return (

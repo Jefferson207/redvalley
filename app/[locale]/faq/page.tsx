@@ -1,3 +1,4 @@
+import { setRequestLocale } from "next-intl/server";
 import { HelpCircle, MessageCircle } from "lucide-react";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Footer } from "@/components/Footer";
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 }
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  await params;
+  const { locale } = await params;
+  setRequestLocale(locale);
   const { faq, company } = await getSiteSettings();
 
   return (
