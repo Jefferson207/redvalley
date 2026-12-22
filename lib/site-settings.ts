@@ -71,9 +71,9 @@ async function redis(command: string[]) {
 }
 
 // La web pública lee la configuración desde la caché de Next (no consulta la base en cada visita).
-// Se renueva al instante cuando el panel guarda (revalidateTag) y, por seguridad, cada 10 minutos.
+// Se renueva al instante cuando el panel guarda (revalidateTag) y, por seguridad, una vez al día.
 export const SITE_SETTINGS_TAG = "site-settings";
-export const getSiteSettings = unstable_cache(() => readSiteSettings(), ["site-settings"], { tags: [SITE_SETTINGS_TAG], revalidate: 600 });
+export const getSiteSettings = unstable_cache(() => readSiteSettings(), ["site-settings"], { tags: [SITE_SETTINGS_TAG], revalidate: 86400 });
 
 /** Lectura directa de la base, sin caché (panel administrador). */
 export async function readSiteSettings(): Promise<SiteSettings> {
